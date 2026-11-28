@@ -88,6 +88,44 @@ Editor schemes only: import `intellij/themes/Orchids-{Dark,Light}.icls` via
 **Settings → Editor → Color Scheme → ⚙ → Import Scheme**. Full details:
 [`intellij/README.md`](intellij/README.md).
 
+## Packaging
+
+Each flavor produces (or publishes) a distributable artifact differently:
+
+### VS Code — `.vsix` extension
+
+```sh
+cd vscode
+npm install -g @vscode/vsce   # once
+vsce package                   # → orchids-theme-<version>.vsix
+```
+
+Then either share the `.vsix` (install via **Extensions → ⋯ → Install from
+VSIX...**) or run `vsce publish` to ship it to the Marketplace. Requires a
+publisher name and Personal Access Token — see
+[`vscode/PUBLISHING.md`](vscode/PUBLISHING.md).
+
+### Zed — extension registry entry
+
+Zed has no build step or packaged archive: the extension *is* the `zed/`
+directory in this repo. Publishing means opening a PR that adds this repo as
+a submodule to [`zed-industries/extensions`](https://github.com/zed-industries/extensions)
+— see [`zed/PUBLISHING.md`](zed/PUBLISHING.md). To try it locally, copy
+`zed/themes/orchids.json` into `~/.config/zed/themes/`.
+
+### IntelliJ — plugin ZIP
+
+```sh
+python3 intellij/tools/convert_vscode_theme.py
+```
+
+This regenerates the `.icls` schemes and `.theme.json` descriptors, builds
+the plugin under `intellij/plugin/`, and produces the installable archive
+`intellij/dist/Orchids-IntelliJ-Plugin.zip`. Users install it via
+**Settings → Plugins → ⚙ → Install Plugin from Disk**. Standalone theme
+files (`Orchids-{Dark,Light}.icls`, `*.theme.json`) are also in
+`intellij/themes/` for manual import.
+
 ## VS Code
 
 See [`vscode/README.md`](vscode/README.md) for installation, customization,

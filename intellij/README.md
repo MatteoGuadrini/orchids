@@ -46,6 +46,27 @@ Classic UI.
 | Orchids Islands Light | Islands UI | `themes/Orchids-Islands-Light.theme.json` |
 | Orchids Dark / Light editor schemes | any | `themes/Orchids-{Dark,Light}.icls` |
 
+## Packaging
+
+To build the distributable plugin archive:
+
+```sh
+python3 intellij/tools/convert_vscode_theme.py
+```
+
+This reads `vscode/themes/orchids-{dark,light}-color-theme.json`, regenerates
+all of the following, and repackages the plugin:
+
+- `themes/Orchids-{Dark,Light}.icls` — editor color schemes (manual import)
+- `themes/Orchids-{Dark,Light}.theme.json` — New UI descriptors
+- `themes/Orchids-Islands-{Dark,Light}.theme.json` — Islands UI descriptors
+- `plugin/` — unpacked JetBrains plugin (`META-INF/plugin.xml` + resources)
+- `dist/Orchids-IntelliJ-Plugin.zip` — installable plugin archive
+
+Ship the ZIP in `dist/` (or individual `themes/` files) with each release.
+The plugin version is set by `PLUGIN_VERSION` at the top of the converter
+script.
+
 ## Files
 
 - `themes/Orchids-Dark.icls`, `themes/Orchids-Light.icls` — generated editor

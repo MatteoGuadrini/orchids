@@ -27,6 +27,19 @@ command palette) and install it, or add the theme files manually to
   python3 zed/tools/convert_vscode_theme.py
   ```
 
+## Packaging
+
+There is no build step or archive to produce — a Zed extension is just the
+contents of this directory (`extension.toml` + `themes/`). "Packaging" means
+publishing: add this repo as a submodule to the
+[`zed-industries/extensions`](https://github.com/zed-industries/extensions)
+registry and open a PR. See [PUBLISHING.md](PUBLISHING.md) for the full
+procedure.
+
+For a local install without publishing, copy `themes/orchids.json` into
+`~/.config/zed/themes/` and pick **Orchids Dark** or **Orchids Light** from
+the theme selector.
+
 ## Publishing
 
 See [PUBLISHING.md](PUBLISHING.md) for how to submit this extension to the

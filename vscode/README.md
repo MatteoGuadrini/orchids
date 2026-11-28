@@ -148,6 +148,20 @@ If you encounter any issues or have suggestions:
    - Your VS Code version
    - The language/file type where the issue occurs
 
+## Packaging
+
+To build the installable `.vsix` package:
+
+```sh
+npm install -g @vscode/vsce   # once
+vsce package                   # → orchids-theme-<version>.vsix
+```
+
+The resulting `.vsix` can be installed via **Extensions → ⋯ → Install from
+VSIX...**, or published to the VS Code Marketplace with `vsce publish`.
+Full publishing steps (publisher account, token, screenshots, versioning)
+are in [PUBLISHING.md](PUBLISHING.md).
+
 ## Development
 
 To develop the theme locally:
