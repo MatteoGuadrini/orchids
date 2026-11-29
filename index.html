@@ -2340,16 +2340,16 @@ fn main() {
     }
     function genIterm(v) {
       const T = TOKENS[v], A = T.ansi;
-      const dict = (name, hex) => {
+      const entry = hex => {
         const [r, g, b] = hex2rgb(hex);
-        return `  <key>${name}</key>\n  <dict>\n    <key>Color Space</key><string>sRGB</string>\n    <key>Red Component</key><real>${r.toFixed(6)}</real>\n    <key>Green Component</key><real>${g.toFixed(6)}</real>\n    <key>Blue Component</key><real>${b.toFixed(6)}</real>\n  </dict>`;
+        return { 'Color Space': 'sRGB', 'Red Component': +r.toFixed(6), 'Green Component': +g.toFixed(6), 'Blue Component': +b.toFixed(6) };
       };
-      const entries = [
+      const pairs = [
         ['Background Color', T.bg], ['Foreground Color', T.fg], ['Cursor Color', T.cursor],
         ['Cursor Text Color', T.bg], ['Selection Color', T.selection], ['Selected Text Color', T.fg],
         ...A.map((c, i) => [`Ansi ${i} Color`, c])
-      ].map(e => dict(e[0], e[1])).join('\n');
-      return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n${entries}\n</dict>\n</plist>\n`;
+      ];
+      return JSON.stringify(Object.fromEntries(pairs.map(e => [e[0], entry(e[1])])), null, 2);
     }
     function genAlacritty(v) {
       const T = TOKENS[v], A = T.ansi;
@@ -2378,7 +2378,7 @@ fn main() {
       { name: 'VS Code', hint: 'Command Palette → “Preferences: Color Theme” → install from JSON, or drop it in your user themes folder.', file: v => `orchids-${v}-color-theme.json`, mime: 'application/json', gen: genVSCode },
       { name: 'Zed', hint: 'Save to <code>~/.config/zed/themes/</code>, then pick “Orchids” from the theme selector.', file: v => `orchids-${v}.json`, mime: 'application/json', gen: genZed },
       { name: 'IntelliJ IDEA', hint: 'Editor scheme: Settings → Editor → Color Scheme → ⚙ → Import Scheme. For full New UI/Islands themes, install <code>intellij/dist/Orchids-IntelliJ-Plugin.zip</code> — see <code>intellij/README.md</code>.', file: v => `Orchids-${cap(v)}.icls`, href: v => `intellij/themes/Orchids-${cap(v)}.icls` },
-      { name: 'iTerm2', hint: 'Settings → Profiles → Colors → Color Presets → Import…', file: v => `orchids-${v}.itermcolors`, mime: 'text/xml', gen: genIterm },
+      { name: 'iTerm2', hint: 'Settings → Profiles → Colors → Color Presets → Import…', file: v => `orchids-${v}.itermcolors`, mime: 'application/json', gen: genIterm },
       { name: 'Alacritty', hint: 'Point <code>import</code> in <code>alacritty.toml</code> at this file, or paste its sections in.', file: v => `orchids-${v}.toml`, mime: 'text/plain', gen: genAlacritty },
       { name: 'Ghostty', hint: 'Append to <code>~/.config/ghostty/config</code>.', file: v => `orchids-${v}-ghostty.conf`, mime: 'text/plain', gen: genGhostty },
       { name: 'Kitty', hint: 'Save to <code>~/.config/kitty/themes/</code>, then <code>kitten themes --reload-in=all Orchids</code>.', file: v => `orchids-${v}.conf`, mime: 'text/plain', gen: genKitty },

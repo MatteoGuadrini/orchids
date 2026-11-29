@@ -1,7 +1,7 @@
 # Orchids
 
-A light & dark code color theme for **VS Code**, **Zed**, and
-**IntelliJ-based IDEs** — every hue sampled from five living orchid species.
+A light & dark code color theme for **VS Code**, **Zed**, **IntelliJ-based
+IDEs**, and **iTerm2** — every hue sampled from five living orchid species.
 
 ![Orchids](https://img.shields.io/badge/Orchids-light%20%26%20dark-pink?style=for-the-badge)
 
@@ -36,11 +36,14 @@ Two variants in each editor:
 ├── zed/                  # Zed extension
 │   ├── themes/orchids.json   # Generated Zed theme family
 │   └── tools/                # VS Code → Zed theme converter
-└── intellij/             # IntelliJ themes
-    ├── themes/           # .icls editor schemes + .theme.json UI descriptors
-    ├── plugin/           # Generated JetBrains theme plugin package
-    ├── dist/             # Installable plugin ZIP
-    └── tools/            # VS Code → IntelliJ theme converter
+├── intellij/             # IntelliJ themes
+│   ├── themes/           # .icls editor schemes + .theme.json UI descriptors
+│   ├── plugin/           # Generated JetBrains theme plugin package
+│   ├── dist/             # Installable plugin ZIP
+│   └── tools/            # VS Code → IntelliJ theme converter
+└── iterm2/               # iTerm2 color presets
+    ├── themes/           # Orchids-{Dark,Light}.itermcolors (generated)
+    └── tools/            # VS Code → iTerm2 theme converter
 ```
 
 ## Installation
@@ -88,6 +91,18 @@ Editor schemes only: import `intellij/themes/Orchids-{Dark,Light}.icls` via
 **Settings → Editor → Color Scheme → ⚙ → Import Scheme**. Full details:
 [`intellij/README.md`](intellij/README.md).
 
+### iTerm2 — `iterm2/`
+
+1. In iTerm2, open **Settings → Profiles → Colors → Color Presets →
+   Import…** and select `iterm2/themes/Orchids-Dark.itermcolors` or
+   `iterm2/themes/Orchids-Light.itermcolors`.
+2. Pick **Orchids Dark** or **Orchids Light** from the **Color Presets**
+   dropdown.
+
+Alternatively, copy the `.itermcolors` files into
+`~/Library/Application Support/iTerm2/ColorPresets/` and restart iTerm2.
+Full details: [`iterm2/README.md`](iterm2/README.md).
+
 ## Packaging
 
 Each flavor produces (or publishes) a distributable artifact differently:
@@ -125,6 +140,18 @@ the plugin under `intellij/plugin/`, and produces the installable archive
 **Settings → Plugins → ⚙ → Install Plugin from Disk**. Standalone theme
 files (`Orchids-{Dark,Light}.icls`, `*.theme.json`) are also in
 `intellij/themes/` for manual import.
+
+### iTerm2 — `.itermcolors` presets
+
+```sh
+python3 iterm2/tools/convert_vscode_theme.py
+```
+
+This regenerates `iterm2/themes/Orchids-{Dark,Light}.itermcolors` from the
+VS Code themes. There is no build step or archive — the JSON preset files are
+the artifacts users import. To distribute them broadly, contribute them to
+the community [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes)
+collection — see [`iterm2/PUBLISHING.md`](iterm2/PUBLISHING.md).
 
 ## VS Code
 
