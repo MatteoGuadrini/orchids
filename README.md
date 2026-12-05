@@ -41,9 +41,12 @@ Two variants in each editor:
 │   ├── plugin/           # Generated JetBrains theme plugin package
 │   ├── dist/             # Installable plugin ZIP
 │   └── tools/            # VS Code → IntelliJ theme converter
-└── iterm2/               # iTerm2 color presets
-    ├── themes/           # Orchids-{Dark,Light}.itermcolors (generated)
-    └── tools/            # VS Code → iTerm2 theme converter
+├── iterm2/               # iTerm2 color presets
+│   ├── themes/           # Orchids-{Dark,Light}.itermcolors (generated)
+│   └── tools/            # VS Code → iTerm2 theme converter
+└── alacritty/            # Alacritty themes
+    ├── themes/           # orchids-{dark,light}.toml (generated)
+    └── tools/            # VS Code → Alacritty theme converter
 ```
 
 ## Installation
@@ -103,6 +106,21 @@ Alternatively, copy the `.itermcolors` files into
 `~/Library/Application Support/iTerm2/ColorPresets/` and restart iTerm2.
 Full details: [`iterm2/README.md`](iterm2/README.md).
 
+### Alacritty — `alacritty/`
+
+1. Add an `import` directive to your `alacritty.toml` pointing at one of the
+   theme files:
+
+   ```toml
+   import = ["/path/to/alacritty/themes/orchids-dark.toml"]
+   ```
+
+   Or copy `alacritty/themes/*.toml` into `~/.config/alacritty/themes/` and
+   import them by name.
+2. Restart Alacritty — no further setup needed.
+
+Full details: [`alacritty/README.md`](alacritty/README.md).
+
 ## Packaging
 
 Each flavor produces (or publishes) a distributable artifact differently:
@@ -152,6 +170,17 @@ VS Code themes. There is no build step or archive — the JSON preset files are
 the artifacts users import. To distribute them broadly, contribute them to
 the community [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes)
 collection — see [`iterm2/PUBLISHING.md`](iterm2/PUBLISHING.md).
+
+### Alacritty — `.toml` theme files
+
+```sh
+python3 alacritty/tools/convert_vscode_theme.py
+```
+
+This regenerates `alacritty/themes/orchids-{dark,light}.toml` from the VS
+Code themes. Like iTerm2, the TOML files are the artifacts — there is no
+build step. Distribution means contributing them to community theme
+collections.
 
 ## VS Code
 

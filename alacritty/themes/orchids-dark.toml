@@ -1,0 +1,34 @@
+# Orchids Dark · Alacritty
+# Palette sampled from five orchid species.
+
+[colors.primary]
+background = "#1a1322"
+foreground = "#efe7f6"
+
+[colors.cursor]
+text   = "#1a1322"
+cursor = "#ff8fc5"
+
+[colors.selection]
+text       = "#efe7f6"
+background = "#5e7c2b80"
+
+[colors.normal]
+black    = "#2b2140"
+red      = "#e5576e"
+green    = "#a9cc7e"
+yellow   = "#f2c566"
+blue     = "#7fd4cb"
+magenta  = "#f07fc0"
+cyan     = "#7fd4cb"
+white    = "#d9cfe8"
+
+[colors.bright]
+black    = "#5a4b72"
+red      = "#ff7a87"
+green    = "#c0e39a"
+yellow   = "#ffd98a"
+blue     = "#9adfd8"
+magenta  = "#ffa5d6"
+cyan     = "#9adfd8"
+white    = "#f2ecf8"
