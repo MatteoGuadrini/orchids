@@ -1,7 +1,8 @@
 # Orchids
 
 A light & dark code color theme for **VS Code**, **Zed**, **IntelliJ-based
-IDEs**, and **iTerm2** — every hue sampled from five living orchid species.
+IDEs**, **iTerm2**, **Alacritty**, and **Ghostty** — every hue sampled from
+five living orchid species.
 
 ![Orchids](https://img.shields.io/badge/Orchids-light%20%26%20dark-pink?style=for-the-badge)
 
@@ -44,9 +45,12 @@ Two variants in each editor:
 ├── iterm2/               # iTerm2 color presets
 │   ├── themes/           # Orchids-{Dark,Light}.itermcolors (generated)
 │   └── tools/            # VS Code → iTerm2 theme converter
-└── alacritty/            # Alacritty themes
-    ├── themes/           # orchids-{dark,light}.toml (generated)
-    └── tools/            # VS Code → Alacritty theme converter
+├── alacritty/            # Alacritty themes
+│   ├── themes/           # orchids-{dark,light}.toml (generated)
+│   └── tools/            # VS Code → Alacritty theme converter
+└── ghostty/              # Ghostty themes
+    ├── themes/           # orchids-{dark,light}.conf (generated)
+    └── tools/            # VS Code → Ghostty theme converter
 ```
 
 ## Installation
@@ -121,6 +125,25 @@ Full details: [`iterm2/README.md`](iterm2/README.md).
 
 Full details: [`alacritty/README.md`](alacritty/README.md).
 
+### Ghostty — `ghostty/`
+
+1. Copy the theme files into Ghostty's user theme directory:
+
+   ```sh
+   mkdir -p ~/.config/ghostty/themes
+   cp ghostty/themes/*.conf ~/.config/ghostty/themes/
+   ```
+
+2. Set the theme in `~/.config/ghostty/config`:
+
+   ```ini
+   theme = dark:orchids-dark.conf,light:orchids-light.conf
+   ```
+
+3. Reload Ghostty with `ctrl+shift+,`.
+
+Full details: [`ghostty/README.md`](ghostty/README.md).
+
 ## Packaging
 
 Each flavor produces (or publishes) a distributable artifact differently:
@@ -181,6 +204,17 @@ This regenerates `alacritty/themes/orchids-{dark,light}.toml` from the VS
 Code themes. Like iTerm2, the TOML files are the artifacts — there is no
 build step. Distribution means contributing them to community theme
 collections.
+
+### Ghostty — `.conf` theme files
+
+```sh
+python3 ghostty/tools/convert_vscode_theme.py
+```
+
+This regenerates `ghostty/themes/orchids-{dark,light}.conf` from the VS
+Code themes. Like Alacritty, the `.conf` files are the artifacts — there is
+no build step. Distribution means sharing the files directly or contributing
+them to community Ghostty theme collections.
 
 ## VS Code
 
