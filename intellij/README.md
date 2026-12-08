@@ -51,7 +51,7 @@ Classic UI.
 To build the distributable plugin archive:
 
 ```sh
-python3 intellij/tools/convert_vscode_theme.py
+python3 tools/convert_vscode_theme.py intellij
 ```
 
 This reads `vscode/themes/orchids-{dark,light}-color-theme.json`, regenerates
@@ -75,12 +75,13 @@ script.
 - `plugin/` — unpacked JetBrains theme plugin (`META-INF/plugin.xml` plus
   theme resources).
 - `dist/Orchids-IntelliJ-Plugin.zip` — installable plugin archive.
-- `tools/convert_vscode_theme.py` — converts the VS Code theme JSON to
-  IntelliJ `.icls`, `.theme.json`, plugin, and ZIP outputs. Re-run it after
-  editing the VS Code themes:
+- `../tools/convert_vscode_theme.py` — the shared converter at the
+  repository root; converts the VS Code theme JSON to IntelliJ `.icls`,
+  `.theme.json`, plugin, and ZIP outputs. Re-run it after editing the VS
+  Code themes (from the repo root):
 
   ```sh
-  python3 intellij/tools/convert_vscode_theme.py
+  python3 tools/convert_vscode_theme.py intellij
   ```
 
 ## Notes

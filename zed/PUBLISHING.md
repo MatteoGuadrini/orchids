@@ -91,7 +91,7 @@ Then open a pull request against `zed-industries/extensions`.
 2. If you edited the VS Code themes, regenerate:
 
    ```sh
-   python3 zed/tools/convert_vscode_theme.py
+   python3 tools/convert_vscode_theme.py zed
    ```
 
 3. Bump `version` in both `zed/extension.toml` and `vscode/package.json` if needed.

@@ -42,11 +42,12 @@ Alternatively, paste the contents of a theme file directly into
 
 - `themes/orchids-dark.toml` — dark theme (generated)
 - `themes/orchids-light.toml` — light theme (generated)
-- `tools/convert_vscode_theme.py` — converts the VS Code theme JSON to
-  Alacritty TOML. Re-run it after editing the VS Code themes:
+- `../tools/convert_vscode_theme.py` — the shared converter at the
+  repository root; converts the VS Code theme JSON to Alacritty TOML.
+  Re-run it after editing the VS Code themes (from the repo root):
 
   ```sh
-  python3 alacritty/tools/convert_vscode_theme.py
+  python3 tools/convert_vscode_theme.py alacritty
   ```
 
 ## Packaging

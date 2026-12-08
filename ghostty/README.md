@@ -46,11 +46,12 @@ theme = /path/to/orchids/ghostty/themes/orchids-dark.conf
 
 - `themes/orchids-dark.conf` — dark theme (generated)
 - `themes/orchids-light.conf` — light theme (generated)
-- `tools/convert_vscode_theme.py` — converts the VS Code theme JSON to
-  Ghostty config files. Re-run it after editing the VS Code themes:
+- `../tools/convert_vscode_theme.py` — the shared converter at the
+  repository root; converts the VS Code theme JSON to Ghostty config
+  files. Re-run it after editing the VS Code themes (from the repo root):
 
   ```sh
-  python3 ghostty/tools/convert_vscode_theme.py
+  python3 tools/convert_vscode_theme.py ghostty
   ```
 
 ## Packaging

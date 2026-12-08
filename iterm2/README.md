@@ -28,11 +28,12 @@ This is the iTerm2 port of the
 
 - `themes/Orchids-Dark.itermcolors` — dark preset (generated)
 - `themes/Orchids-Light.itermcolors` — light preset (generated)
-- `tools/convert_vscode_theme.py` — converts the VS Code theme JSON to
-  iTerm2 color presets. Re-run it after editing the VS Code themes:
+- `../tools/convert_vscode_theme.py` — the shared converter at the
+  repository root; converts the VS Code theme JSON to iTerm2 color
+  presets. Re-run it after editing the VS Code themes (from the repo root):
 
   ```sh
-  python3 iterm2/tools/convert_vscode_theme.py
+  python3 tools/convert_vscode_theme.py iterm2
   ```
 
 ## Packaging

@@ -20,11 +20,12 @@ command palette) and install it, or add the theme files manually to
 ## Files
 
 - `themes/orchids.json` — Zed theme family (generated)
-- `tools/convert_vscode_theme.py` — converts the VS Code theme JSON to Zed
-  format. Re-run it after editing the VS Code themes:
+- `../tools/convert_vscode_theme.py` — the shared converter at the
+  repository root; converts the VS Code theme JSON to Zed format.
+  Re-run it after editing the VS Code themes (from the repo root):
 
   ```sh
-  python3 zed/tools/convert_vscode_theme.py
+  python3 tools/convert_vscode_theme.py zed
   ```
 
 ## Packaging

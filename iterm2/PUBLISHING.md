@@ -11,7 +11,7 @@ whose schemes are also browsable inside iTerm2 itself.
 1. Make sure the generated files are up to date:
 
    ```sh
-   python3 iterm2/tools/convert_vscode_theme.py
+   python3 tools/convert_vscode_theme.py iterm2
    ```
 
 2. Sanity-check both presets in iTerm2

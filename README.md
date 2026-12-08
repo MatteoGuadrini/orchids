@@ -1,8 +1,8 @@
 # Orchids
 
 A light & dark code color theme for **VS Code**, **Zed**, **IntelliJ-based
-IDEs**, **iTerm2**, **Alacritty**, and **Ghostty** — every hue sampled from
-five living orchid species.
+IDEs**, **iTerm2**, **Alacritty**, **Ghostty**, and **Kitty** — every hue
+sampled from five living orchid species.
 
 ![Orchids](https://img.shields.io/badge/Orchids-light%20%26%20dark-pink?style=for-the-badge)
 
@@ -35,22 +35,21 @@ Two variants in each editor:
 ├── vscode/               # VS Code extension (themes, icons, screenshots)
 │   └── themes/           # orchids-{dark,light}-color-theme.json
 ├── zed/                  # Zed extension
-│   ├── themes/orchids.json   # Generated Zed theme family
-│   └── tools/                # VS Code → Zed theme converter
+│   └── themes/orchids.json   # Generated Zed theme family
 ├── intellij/             # IntelliJ themes
 │   ├── themes/           # .icls editor schemes + .theme.json UI descriptors
 │   ├── plugin/           # Generated JetBrains theme plugin package
-│   ├── dist/             # Installable plugin ZIP
-│   └── tools/            # VS Code → IntelliJ theme converter
+│   └── dist/             # Installable plugin ZIP
 ├── iterm2/               # iTerm2 color presets
-│   ├── themes/           # Orchids-{Dark,Light}.itermcolors (generated)
-│   └── tools/            # VS Code → iTerm2 theme converter
+│   └── themes/           # Orchids-{Dark,Light}.itermcolors (generated)
 ├── alacritty/            # Alacritty themes
-│   ├── themes/           # orchids-{dark,light}.toml (generated)
-│   └── tools/            # VS Code → Alacritty theme converter
-└── ghostty/              # Ghostty themes
-    ├── themes/           # orchids-{dark,light}.conf (generated)
-    └── tools/            # VS Code → Ghostty theme converter
+│   └── themes/           # orchids-{dark,light}.toml (generated)
+├── ghostty/              # Ghostty themes
+│   └── themes/           # orchids-{dark,light}.conf (generated)
+├── kitty/                # Kitty themes
+│   └── themes/           # orchids-{dark,light}.conf (generated)
+└── tools/                # VS Code → all flavors theme converter
+    └── convert_vscode_theme.py
 ```
 
 ## Installation
@@ -83,7 +82,7 @@ Full details: [`zed/README.md`](zed/README.md).
 1. Build the plugin archive if needed:
 
    ```sh
-   python3 intellij/tools/convert_vscode_theme.py
+   python3 tools/convert_vscode_theme.py intellij
    ```
 
    This produces `intellij/dist/Orchids-IntelliJ-Plugin.zip`.
@@ -144,9 +143,35 @@ Full details: [`alacritty/README.md`](alacritty/README.md).
 
 Full details: [`ghostty/README.md`](ghostty/README.md).
 
+### Kitty — `kitty/`
+
+1. Copy the theme files into Kitty's user theme directory:
+
+   ```sh
+   mkdir -p ~/.config/kitty/themes
+   cp kitty/themes/*.conf ~/.config/kitty/themes/
+   ```
+
+2. Either run `kitten themes` and pick **Orchids Dark** or
+   **Orchids Light**, or add an `include` directive to
+   `~/.config/kitty/kitty.conf`:
+
+   ```conf
+   include themes/orchids-dark.conf
+   ```
+
+Full details: [`kitty/README.md`](kitty/README.md).
+
 ## Packaging
 
-Each flavor produces (or publishes) a distributable artifact differently:
+Each flavor produces (or publishes) a distributable artifact differently.
+All generated flavors (Zed, IntelliJ, iTerm2, Alacritty, Ghostty, Kitty)
+are rebuilt from the VS Code themes by the shared converter:
+
+```sh
+python3 tools/convert_vscode_theme.py          # every flavor
+python3 tools/convert_vscode_theme.py kitty    # just one flavor
+```
 
 ### VS Code — `.vsix` extension
 
@@ -172,7 +197,7 @@ a submodule to [`zed-industries/extensions`](https://github.com/zed-industries/e
 ### IntelliJ — plugin ZIP
 
 ```sh
-python3 intellij/tools/convert_vscode_theme.py
+python3 tools/convert_vscode_theme.py intellij
 ```
 
 This regenerates the `.icls` schemes and `.theme.json` descriptors, builds
@@ -185,7 +210,7 @@ files (`Orchids-{Dark,Light}.icls`, `*.theme.json`) are also in
 ### iTerm2 — `.itermcolors` presets
 
 ```sh
-python3 iterm2/tools/convert_vscode_theme.py
+python3 tools/convert_vscode_theme.py iterm2
 ```
 
 This regenerates `iterm2/themes/Orchids-{Dark,Light}.itermcolors` from the
@@ -197,7 +222,7 @@ collection — see [`iterm2/PUBLISHING.md`](iterm2/PUBLISHING.md).
 ### Alacritty — `.toml` theme files
 
 ```sh
-python3 alacritty/tools/convert_vscode_theme.py
+python3 tools/convert_vscode_theme.py alacritty
 ```
 
 This regenerates `alacritty/themes/orchids-{dark,light}.toml` from the VS
@@ -208,13 +233,25 @@ collections.
 ### Ghostty — `.conf` theme files
 
 ```sh
-python3 ghostty/tools/convert_vscode_theme.py
+python3 tools/convert_vscode_theme.py ghostty
 ```
 
 This regenerates `ghostty/themes/orchids-{dark,light}.conf` from the VS
 Code themes. Like Alacritty, the `.conf` files are the artifacts — there is
 no build step. Distribution means sharing the files directly or contributing
 them to community Ghostty theme collections.
+
+### Kitty — `.conf` theme files
+
+```sh
+python3 tools/convert_vscode_theme.py kitty
+```
+
+This regenerates `kitty/themes/orchids-{dark,light}.conf` from the VS
+Code themes. Like Ghostty, the `.conf` files are the artifacts — there is
+no build step. Distribution means sharing the files directly, contributing
+them to community Kitty theme collections, or submitting them to
+[kovidgoyal/kitty-themes](https://github.com/kovidgoyal/kitty-themes).
 
 ## VS Code
 
@@ -228,7 +265,7 @@ See [`zed/README.md`](zed/README.md). The Zed theme is generated from the
 VS Code themes. After editing `vscode/themes/`, regenerate it with:
 
 ```sh
-python3 zed/tools/convert_vscode_theme.py
+python3 tools/convert_vscode_theme.py zed
 ```
 
 See [`zed/PUBLISHING.md`](zed/PUBLISHING.md) for how to submit the extension
@@ -243,7 +280,7 @@ installable plugin in `intellij/dist/`. After editing `vscode/themes/`,
 regenerate everything with:
 
 ```sh
-python3 intellij/tools/convert_vscode_theme.py
+python3 tools/convert_vscode_theme.py intellij
 ```
 
 ## Showcase site
