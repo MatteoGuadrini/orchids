@@ -1,8 +1,8 @@
 # Orchids
 
 A light & dark code color theme for **VS Code**, **Zed**, **IntelliJ-based
-IDEs**, **iTerm2**, **Alacritty**, **Ghostty**, and **Kitty** — every hue
-sampled from five living orchid species.
+IDEs**, **iTerm2**, **Alacritty**, **Ghostty**, **Kitty**, and **Windows
+Terminal** — every hue sampled from five living orchid species.
 
 ![Orchids](https://img.shields.io/badge/Orchids-light%20%26%20dark-pink?style=for-the-badge)
 
@@ -48,6 +48,8 @@ Two variants in each editor:
 │   └── themes/           # orchids-{dark,light}.conf (generated)
 ├── kitty/                # Kitty themes
 │   └── themes/           # orchids-{dark,light}.conf (generated)
+├── windows-terminal/     # Windows Terminal color schemes
+│   └── themes/           # orchids-{dark,light}.json (generated)
 └── tools/                # VS Code → all flavors theme converter
     └── convert_vscode_theme.py
 ```
@@ -162,11 +164,23 @@ Full details: [`ghostty/README.md`](ghostty/README.md).
 
 Full details: [`kitty/README.md`](kitty/README.md).
 
+### Windows Terminal — `windows-terminal/`
+
+1. Open Windows Terminal's `settings.json` (**Settings** from the title-bar
+   menu, or `Ctrl+Shift+,`).
+2. Copy the contents of `windows-terminal/themes/orchids-dark.json` or
+   `orchids-light.json` into the `"schemes"` array, then set
+   `"colorScheme": "Orchids Dark"` (or `"Orchids Light"`) on a profile or
+   in `"defaults"`.
+
+Full details: [`windows-terminal/README.md`](windows-terminal/README.md).
+
 ## Packaging
 
 Each flavor produces (or publishes) a distributable artifact differently.
-All generated flavors (Zed, IntelliJ, iTerm2, Alacritty, Ghostty, Kitty)
-are rebuilt from the VS Code themes by the shared converter:
+All generated flavors (Zed, IntelliJ, iTerm2, Alacritty, Ghostty, Kitty,
+Windows Terminal) are rebuilt from the VS Code themes by the shared
+converter:
 
 ```sh
 python3 tools/convert_vscode_theme.py          # every flavor
@@ -252,6 +266,18 @@ Code themes. Like Ghostty, the `.conf` files are the artifacts — there is
 no build step. Distribution means sharing the files directly, contributing
 them to community Kitty theme collections, or submitting them to
 [kovidgoyal/kitty-themes](https://github.com/kovidgoyal/kitty-themes).
+
+### Windows Terminal — scheme JSON files
+
+```sh
+python3 tools/convert_vscode_theme.py windows-terminal
+```
+
+This regenerates `windows-terminal/themes/orchids-{dark,light}.json` from
+the VS Code themes. Like Kitty, the `.json` files are the artifacts — there
+is no build step. Users paste a scheme into the `"schemes"` array of
+Windows Terminal's `settings.json`; distribution means contributing the
+themes to community Windows Terminal theme collections.
 
 ## VS Code
 

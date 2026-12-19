@@ -1,0 +1,23 @@
+{
+  "name": "Orchids Light",
+  "background": "#fbf7f1",
+  "foreground": "#372542",
+  "cursorColor": "#c0347e",
+  "selectionBackground": "#5e7c2b40",
+  "black": "#3a2c44",
+  "red": "#c2334a",
+  "green": "#4e7020",
+  "yellow": "#9e650f",
+  "blue": "#0e7c72",
+  "purple": "#c0347e",
+  "cyan": "#0e7c72",
+  "white": "#e9e1ee",
+  "brightBlack": "#8b7a99",
+  "brightRed": "#de4a5f",
+  "brightGreen": "#5e7c2b",
+  "brightYellow": "#b87d0a",
+  "brightBlue": "#2b948a",
+  "brightPurple": "#d6488f",
+  "brightCyan": "#2b948a",
+  "brightWhite": "#f4eee4"
+}

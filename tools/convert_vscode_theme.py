@@ -2164,6 +2164,77 @@ def kitty_themes():
 
 
 # ---------------------------------------------------------------------------
+# Windows Terminal
+# ---------------------------------------------------------------------------
+
+WINDOWS_TERMINAL_THEMES_DIR = os.path.join(ROOT, "windows-terminal", "themes")
+
+# Field names accepted by the "schemes" entries in Windows Terminal's
+# settings.json (magenta/brightMagenta are also accepted aliases).
+WT_ANSI_NAMES = [
+    "black",
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "purple",
+    "cyan",
+    "white",
+    "brightBlack",
+    "brightRed",
+    "brightGreen",
+    "brightYellow",
+    "brightBlue",
+    "brightPurple",
+    "brightCyan",
+    "brightWhite",
+]
+
+
+def windows_terminal_theme(vscode_path, name):
+    with open(vscode_path) as f:
+        vscode = json.load(f)
+    c = vscode.get("colors", {})
+
+    bg = first(c, "terminal.background", "editor.background")
+    fg = first(c, "terminal.foreground", "editor.foreground")
+    cursor = first(c, "terminalCursor.foreground", "editorCursor.foreground")
+    selection = first(c, "terminal.selectionBackground", "editor.selectionBackground")
+
+    ansi = [first(c, key) for key in ANSI_VSCODE_KEYS]
+    if any(v is None for v in ansi):
+        raise ValueError(f"missing ANSI colors in {vscode_path}")
+
+    scheme = {
+        "name": name,
+        "background": hex_color(bg),
+        "foreground": hex_color(fg),
+        "cursorColor": hex_color(cursor),
+        "selectionBackground": hex_color(selection),
+    }
+    scheme.update(
+        {WT_ANSI_NAMES[i]: hex_color(ansi[i]) for i in range(16)}
+    )
+    return scheme
+
+
+def windows_terminal_themes():
+    os.makedirs(WINDOWS_TERMINAL_THEMES_DIR, exist_ok=True)
+
+    variants = [
+        ("orchids-dark-color-theme.json", "Orchids Dark", "dark"),
+        ("orchids-light-color-theme.json", "Orchids Light", "light"),
+    ]
+    for source, display_name, variant in variants:
+        scheme = windows_terminal_theme(os.path.join(VSCODE_THEMES, source), display_name)
+        out = os.path.join(WINDOWS_TERMINAL_THEMES_DIR, f"orchids-{variant}.json")
+        with open(out, "w") as f:
+            json.dump(scheme, f, indent=2)
+            f.write("\n")
+        print(f"{display_name}: -> {out}")
+
+
+# ---------------------------------------------------------------------------
 # Zed
 # ---------------------------------------------------------------------------
 
@@ -2833,6 +2904,7 @@ CONVERTERS = [
     ("intellij", intellij_themes),
     ("iterm2", iterm2_presets),
     ("kitty", kitty_themes),
+    ("windows-terminal", windows_terminal_themes),
     ("zed", zed_themes),
 ]
 

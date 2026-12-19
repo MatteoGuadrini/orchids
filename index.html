@@ -2367,7 +2367,7 @@ fn main() {
     }
     function genWT(v) {
       const T = TOKENS[v], A = T.ansi;
-      const NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white', 'brightBlack', 'brightRed', 'brightGreen', 'brightYellow', 'brightBlue', 'brightMagenta', 'brightCyan', 'brightWhite'];
+      const NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'purple', 'cyan', 'white', 'brightBlack', 'brightRed', 'brightGreen', 'brightYellow', 'brightBlue', 'brightPurple', 'brightCyan', 'brightWhite'];
       return JSON.stringify({
         name: T.name, background: T.bg, foreground: T.fg, cursorColor: T.cursor, selectionBackground: T.selection,
         ...Object.fromEntries(A.map((c, i) => [NAMES[i], c]))

@@ -1,0 +1,23 @@
+{
+  "name": "Orchids Dark",
+  "background": "#1a1322",
+  "foreground": "#efe7f6",
+  "cursorColor": "#ff8fc5",
+  "selectionBackground": "#5e7c2b80",
+  "black": "#2b2140",
+  "red": "#e5576e",
+  "green": "#a9cc7e",
+  "yellow": "#f2c566",
+  "blue": "#7fd4cb",
+  "purple": "#f07fc0",
+  "cyan": "#7fd4cb",
+  "white": "#d9cfe8",
+  "brightBlack": "#5a4b72",
+  "brightRed": "#ff7a87",
+  "brightGreen": "#c0e39a",
+  "brightYellow": "#ffd98a",
+  "brightBlue": "#9adfd8",
+  "brightPurple": "#ffa5d6",
+  "brightCyan": "#9adfd8",
+  "brightWhite": "#f2ecf8"
+}
