@@ -1,0 +1,149 @@
+{
+  "vscodeThemesDir": "vscode/themes",
+  "theme": {
+    "name": "Orchids",
+    "slug": "orchids",
+    "author": "Matteo Guadrini",
+    "description": "Palette sampled from five orchid species.",
+    "version": "0.1.0",
+    "vendor": "Matteo Guadrini",
+    "vendorUrl": "https://github.com/MatteoGuadrini/orchids",
+    "pluginId": "com.github.mattegrant.orchids",
+    "pluginName": "Orchids Theme",
+    "pluginSinceBuild": "231",
+    "pluginDescription": "Orchids light and dark themes for IntelliJ-based IDEs, generated from\n    the VS Code theme sources. Includes editor color schemes plus New UI\n    and Islands UI theme variants."
+  },
+  "variants": [
+    {
+      "source": "orchids-dark-color-theme.json",
+      "name": "Orchids Dark",
+      "appearance": "dark"
+    },
+    {
+      "source": "orchids-light-color-theme.json",
+      "name": "Orchids Light",
+      "appearance": "light"
+    }
+  ],
+  "flavors": {
+    "alacritty": {
+      "dir": "alacritty/themes"
+    },
+    "ghostty": {
+      "dir": "ghostty/themes"
+    },
+    "intellij": {
+      "themesDir": "intellij/themes",
+      "pluginDir": "intellij/plugin",
+      "distDir": "intellij/dist",
+      "pluginZip": "Orchids-IntelliJ-Plugin.zip",
+      "schemeVersion": "142",
+      "schemes": [
+        {
+          "source": "orchids-dark-color-theme.json",
+          "parentScheme": "Darcula",
+          "file": "Orchids-Dark.icls"
+        },
+        {
+          "source": "orchids-light-color-theme.json",
+          "parentScheme": "Default",
+          "file": "Orchids-Light.icls"
+        }
+      ],
+      "uiThemes": [
+        {
+          "source": "orchids-dark-color-theme.json",
+          "variant": "new",
+          "name": "Orchids Dark",
+          "file": "Orchids-Dark.theme.json",
+          "parent_theme": "ExperimentalDark",
+          "target_ui": "new",
+          "provider_key": "dark.new",
+          "scheme_file": "Orchids-Dark.xml"
+        },
+        {
+          "source": "orchids-light-color-theme.json",
+          "variant": "new",
+          "name": "Orchids Light",
+          "file": "Orchids-Light.theme.json",
+          "parent_theme": "ExperimentalLight",
+          "target_ui": "new",
+          "provider_key": "light.new",
+          "scheme_file": "Orchids-Light.xml"
+        },
+        {
+          "source": "orchids-dark-color-theme.json",
+          "variant": "islands",
+          "name": "Orchids Islands Dark",
+          "file": "Orchids-Islands-Dark.theme.json",
+          "parent_theme": "Islands Dark",
+          "target_ui": "islands",
+          "provider_key": "dark.islands",
+          "scheme_file": "Orchids-Dark.xml"
+        },
+        {
+          "source": "orchids-light-color-theme.json",
+          "variant": "islands",
+          "name": "Orchids Islands Light",
+          "file": "Orchids-Islands-Light.theme.json",
+          "parent_theme": "Islands Light",
+          "target_ui": "islands",
+          "provider_key": "light.islands",
+          "scheme_file": "Orchids-Light.xml"
+        }
+      ],
+      "bundledSchemes": [
+        {
+          "id": "Orchids Dark",
+          "path": "/themes/Orchids-Dark"
+        },
+        {
+          "id": "Orchids Light",
+          "path": "/themes/Orchids-Light"
+        }
+      ]
+    },
+    "iterm2": {
+      "dir": "iterm2/themes"
+    },
+    "kitty": {
+      "dir": "kitty/themes"
+    },
+    "windows-terminal": {
+      "dir": "windows-terminal/themes"
+    },
+    "zed": {
+      "dir": "zed/themes",
+      "schema": "https://zed.dev/schema/themes/v0.2.0.json",
+      "accents": [
+        "#A9CC7E",
+        "#B79CF5",
+        "#FA8FC5",
+        "#7FD4CB",
+        "#F2C566",
+        "#E8B06A",
+        "#DCA9F2"
+      ],
+      "uiBorders": {
+        "dark": "#7e6f96ff",
+        "light": "#8b7a99ff"
+      },
+      "elementColors": {
+        "dark": {
+          "background": "#53307aff",
+          "active": "#4b3968ff",
+          "selection_background": "#53307a80"
+        },
+        "light": {
+          "background": "#e3d3f4ff",
+          "active": "#e9e1eeff",
+          "selection_background": "#e3d3f4b3"
+        }
+      },
+      "iconAccents": {
+        "dark": "#b79cf5ff",
+        "light": "#5e4b70ff"
+      }
+    }
+  }
+}

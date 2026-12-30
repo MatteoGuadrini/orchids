@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""Convert the Orchids VS Code themes to every supported flavor.
+"""Convert VS Code color themes to every supported flavor.
 
-Reads  vscode/themes/orchids-{dark,light}-color-theme.json
-Writes the generated theme files under each flavor directory
-(alacritty/, ghostty/, intellij/, iterm2/, kitty/, zed/).
+Reads the theme sources listed in tools/convert_vscode_theme.json
+(default: vscode/themes/) and writes the generated theme files under
+each flavor directory (alacritty/, ghostty/, intellij/, iterm2/,
+kitty/, windows-terminal/, zed/).
 
 The VS Code themes are the source of truth — edit them first, then
 re-run this script.
 
 Usage:
-    python3 tools/convert_vscode_theme.py [flavor ...]
+    python3 tools/convert_vscode_theme.py [--config PATH] [flavor ...]
 
 With no arguments every flavor is regenerated. Pass flavor names to
 regenerate only those, e.g.:
 
     python3 tools/convert_vscode_theme.py kitty zed
+
+To reuse the converter for a different theme family, copy this script
+and the JSON config, point `vscodeThemesDir`, `variants`, and the
+per-flavor sections at your own files, and adjust the generated file
+names if your conventions differ.
 """
 
 import argparse
@@ -25,7 +31,34 @@ import zipfile
 from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VSCODE_THEMES = os.path.join(ROOT, "vscode", "themes")
+DEFAULT_CONFIG = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "convert_vscode_theme.json"
+)
+
+CONFIG = None
+
+
+def load_config(path):
+    global CONFIG
+    with open(path, encoding="utf-8") as handle:
+        CONFIG = json.load(handle)
+    return CONFIG
+
+
+def theme_meta():
+    return CONFIG["theme"]
+
+
+def vscode_themes_dir():
+    return os.path.join(ROOT, CONFIG["vscodeThemesDir"])
+
+
+def flavor_dir(name, *parts):
+    return os.path.join(ROOT, CONFIG["flavors"][name]["dir"], *parts)
+
+
+def hyphenate(text):
+    return re.sub(r"\s+", "-", text.strip())
 
 
 def first(colors, *keys):
@@ -73,7 +106,9 @@ _vscode_cache = {}
 
 def load_vscode(source):
     if source not in _vscode_cache:
-        with open(os.path.join(VSCODE_THEMES, source), encoding="utf-8") as handle:
+        with open(
+            os.path.join(vscode_themes_dir(), source), encoding="utf-8"
+        ) as handle:
             _vscode_cache[source] = json.load(handle)
     return _vscode_cache[source]
 
@@ -82,14 +117,10 @@ def load_vscode(source):
 # Alacritty
 # ---------------------------------------------------------------------------
 
-ALACRITTY_THEMES_DIR = os.path.join(ROOT, "alacritty", "themes")
-
 ANSI_NAMES = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"]
 
 
-def alacritty_theme(vscode_path, name):
-    with open(vscode_path) as f:
-        vscode = json.load(f)
+def alacritty_theme(vscode, name):
     c = vscode.get("colors", {})
 
     bg = first(c, "terminal.background", "editor.background")
@@ -99,7 +130,7 @@ def alacritty_theme(vscode_path, name):
 
     ansi = [first(c, key) for key in ANSI_VSCODE_KEYS]
     if any(v is None for v in ansi):
-        raise ValueError(f"missing ANSI colors in {vscode_path}")
+        raise ValueError(f"missing ANSI colors in {name}")
 
     def block(offset):
         return "\n".join(
@@ -107,7 +138,7 @@ def alacritty_theme(vscode_path, name):
         )
 
     return f'''# {name} · Alacritty
-# Palette sampled from five orchid species.
+# {theme_meta()["description"]}
 
 [colors.primary]
 background = "{hex_color(bg)}"
@@ -130,26 +161,24 @@ background = "{hex_color(selection)}"
 
 
 def alacritty_themes():
-    os.makedirs(ALACRITTY_THEMES_DIR, exist_ok=True)
+    out_dir = flavor_dir("alacritty")
+    os.makedirs(out_dir, exist_ok=True)
 
-    variants = [
-        ("orchids-dark-color-theme.json", "Orchids Dark", "dark"),
-        ("orchids-light-color-theme.json", "Orchids Light", "light"),
-    ]
-    for source, display_name, variant in variants:
-        toml = alacritty_theme(os.path.join(VSCODE_THEMES, source), display_name)
-        out = os.path.join(ALACRITTY_THEMES_DIR, f"orchids-{variant}.toml")
+    slug = theme_meta()["slug"]
+    for variant in CONFIG["variants"]:
+        vscode = load_vscode(variant["source"])
+        toml = alacritty_theme(vscode, variant["name"])
+        out = os.path.join(
+            out_dir, f'{slug}-{variant["appearance"]}.toml'
+        )
         with open(out, "w") as f:
             f.write(toml)
-        print(f"{display_name}: -> {out}")
+        print(f"{variant['name']}: -> {out}")
 
 
 # ---------------------------------------------------------------------------
 # Ghostty
 # ---------------------------------------------------------------------------
-
-GHOSTTY_THEMES_DIR = os.path.join(ROOT, "ghostty", "themes")
-
 
 def rgb(value):
     """Return '#rrggbb' or '#rrggbbaa' as an (r, g, b, a) tuple."""
@@ -190,9 +219,7 @@ def comment_color(vscode):
     return first(colors, "panelTitle.inactiveForeground", "input.placeholderForeground")
 
 
-def ghostty_theme(vscode_path, name):
-    with open(vscode_path) as f:
-        vscode = json.load(f)
+def ghostty_theme(vscode, name):
     c = vscode.get("colors", {})
 
     bg = first(c, "terminal.background", "editor.background")
@@ -203,14 +230,14 @@ def ghostty_theme(vscode_path, name):
 
     ansi = [first(c, key) for key in ANSI_VSCODE_KEYS]
     if any(v is None for v in ansi):
-        raise ValueError(f"missing ANSI colors in {vscode_path}")
+        raise ValueError(f"missing ANSI colors in {name}")
 
     palette = "\n".join(
         f"palette = {i}={composite_hex(color)}" for i, color in enumerate(ansi)
     )
 
     return f"""# {name} · Ghostty
-# Palette sampled from five orchid species.
+# {theme_meta()["description"]}
 
 {palette}
 background = {composite_hex(bg)}
@@ -224,83 +251,38 @@ split-divider-color = {composite_hex(divider)}
 
 
 def ghostty_themes():
-    os.makedirs(GHOSTTY_THEMES_DIR, exist_ok=True)
+    out_dir = flavor_dir("ghostty")
+    os.makedirs(out_dir, exist_ok=True)
 
-    variants = [
-        ("orchids-dark-color-theme.json", "Orchids Dark", "dark"),
-        ("orchids-light-color-theme.json", "Orchids Light", "light"),
-    ]
-    for source, display_name, variant in variants:
-        conf = ghostty_theme(os.path.join(VSCODE_THEMES, source), display_name)
-        out = os.path.join(GHOSTTY_THEMES_DIR, f"orchids-{variant}.conf")
+    slug = theme_meta()["slug"]
+    for variant in CONFIG["variants"]:
+        vscode = load_vscode(variant["source"])
+        conf = ghostty_theme(vscode, variant["name"])
+        out = os.path.join(out_dir, f'{slug}-{variant["appearance"]}.conf')
         with open(out, "w") as f:
             f.write(conf)
-        print(f"{display_name}: -> {out}")
+        print(f"{variant['name']}: -> {out}")
 
 
 # ---------------------------------------------------------------------------
 # IntelliJ
 # ---------------------------------------------------------------------------
 
-INTELLIJ_THEMES_DIR = os.path.join(ROOT, "intellij", "themes")
-PLUGIN_DIR = os.path.join(ROOT, "intellij", "plugin")
-PLUGIN_THEMES_DIR = os.path.join(PLUGIN_DIR, "themes")
-PLUGIN_META_DIR = os.path.join(PLUGIN_DIR, "META-INF")
-DIST_DIR = os.path.join(ROOT, "intellij", "dist")
-PLUGIN_ZIP = os.path.join(DIST_DIR, "Orchids-IntelliJ-Plugin.zip")
+def intellij_cfg():
+    return CONFIG["flavors"]["intellij"]
 
-PLUGIN_ID = "com.github.mattegrant.orchids"
-PLUGIN_NAME = "Orchids Theme"
-PLUGIN_VENDOR = "Matteo Guadrini"
-PLUGIN_VENDOR_URL = "https://github.com/MatteoGuadrini/orchids"
-PLUGIN_SINCE_BUILD = "231"
-PLUGIN_VERSION = "0.1.0"
 
-VERSION = "142"
-
-UI_THEME_SPECS = [
-    {
-        "source": "orchids-dark-color-theme.json",
-        "variant": "new",
-        "name": "Orchids Dark",
-        "file": "Orchids-Dark.theme.json",
-        "parent_theme": "ExperimentalDark",
-        "target_ui": "new",
-        "provider_key": "dark.new",
-    },
-    {
-        "source": "orchids-light-color-theme.json",
-        "variant": "new",
-        "name": "Orchids Light",
-        "file": "Orchids-Light.theme.json",
-        "parent_theme": "ExperimentalLight",
-        "target_ui": "new",
-        "provider_key": "light.new",
-    },
-    {
-        "source": "orchids-dark-color-theme.json",
-        "variant": "islands",
-        "name": "Orchids Islands Dark",
-        "file": "Orchids-Islands-Dark.theme.json",
-        "parent_theme": "Islands Dark",
-        "target_ui": "islands",
-        "provider_key": "dark.islands",
-    },
-    {
-        "source": "orchids-light-color-theme.json",
-        "variant": "islands",
-        "name": "Orchids Islands Light",
-        "file": "Orchids-Islands-Light.theme.json",
-        "parent_theme": "Islands Light",
-        "target_ui": "islands",
-        "provider_key": "light.islands",
-    },
-]
-
-THEMES = [
-    ("orchids-dark-color-theme.json", "Darcula", "Orchids-Dark.icls"),
-    ("orchids-light-color-theme.json", "Default", "Orchids-Light.icls"),
-]
+def intellij_paths():
+    cfg = intellij_cfg()
+    themes_dir = os.path.join(ROOT, cfg["themesDir"])
+    plugin_dir = os.path.join(ROOT, cfg["pluginDir"])
+    return {
+        "themes_dir": themes_dir,
+        "plugin_dir": plugin_dir,
+        "plugin_themes_dir": os.path.join(plugin_dir, "themes"),
+        "plugin_meta_dir": os.path.join(plugin_dir, "META-INF"),
+        "plugin_zip": os.path.join(ROOT, cfg["distDir"], cfg["pluginZip"]),
+    }
 
 
 def parse_color(value):
@@ -1352,7 +1334,7 @@ def build_scheme(vscode, parent_scheme):
 
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        f'<scheme name="{escape(vscode["name"])}" version="{VERSION}" parent_scheme="{parent_scheme}">\n'
+        f'<scheme name="{escape(vscode["name"])}" version="{intellij_cfg()["schemeVersion"]}" parent_scheme="{parent_scheme}">\n'
         + build_colors(colors, editor_background)
         + "  <attributes>\n"
         + "".join(attributes)
@@ -1375,12 +1357,6 @@ def add_named_color(named, name, colors, *keys):
     hex_value = ui_hex(value)
     if hex_value:
         named[name] = hex_value
-
-
-def scheme_file_for_source(source):
-    if "dark" in source:
-        return "Orchids-Dark.xml"
-    return "Orchids-Light.xml"
 
 
 def build_ui_theme(vscode, spec):
@@ -1867,8 +1843,8 @@ def build_ui_theme(vscode, spec):
     theme = {
         "name": spec["name"],
         "dark": is_dark,
-        "author": PLUGIN_VENDOR,
-        "editorScheme": "/themes/" + scheme_file_for_source(spec["source"]),
+        "author": theme_meta()["vendor"],
+        "editorScheme": "/themes/" + spec["scheme_file"],
         "parentTheme": spec["parent_theme"],
         "colors": named,
         "ui": ui,
@@ -1877,29 +1853,29 @@ def build_ui_theme(vscode, spec):
 
 
 def build_plugin_xml():
+    meta = theme_meta()
+    cfg = intellij_cfg()
     providers = []
-    for spec in UI_THEME_SPECS:
+    for spec in cfg["uiThemes"]:
         providers.append(
-            f'    <themeProvider id="{PLUGIN_ID}.{spec["provider_key"]}" '
+            f'    <themeProvider id="{meta["pluginId"]}.{spec["provider_key"]}" '
             f'path="/themes/{spec["file"]}" targetUi="{spec["target_ui"]}"/>'
         )
     schemes = [
-        '    <bundledColorScheme id="Orchids Dark" path="/themes/Orchids-Dark"/>',
-        '    <bundledColorScheme id="Orchids Light" path="/themes/Orchids-Light"/>',
+        f'    <bundledColorScheme id="{escape(s["id"])}" path="{escape(s["path"])}"/>'
+        for s in cfg["bundledSchemes"]
     ]
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         "<idea-plugin>\n"
-        f"  <id>{PLUGIN_ID}</id>\n"
-        f"  <name>{PLUGIN_NAME}</name>\n"
-        f"  <version>{PLUGIN_VERSION}</version>\n"
-        f'  <vendor url="{PLUGIN_VENDOR_URL}">{PLUGIN_VENDOR}</vendor>\n'
-        f'  <idea-version since-build="{PLUGIN_SINCE_BUILD}"/>\n'
+        f"  <id>{meta['pluginId']}</id>\n"
+        f"  <name>{meta['pluginName']}</name>\n"
+        f"  <version>{meta['version']}</version>\n"
+        f'  <vendor url="{meta["vendorUrl"]}">{meta["vendor"]}</vendor>\n'
+        f'  <idea-version since-build="{meta["pluginSinceBuild"]}"/>\n'
         "  <depends>com.intellij.modules.platform</depends>\n"
         "  <description><![CDATA[\n"
-        "    Orchids light and dark themes for IntelliJ-based IDEs, generated from\n"
-        "    the VS Code theme sources. Includes editor color schemes plus New UI\n"
-        "    and Islands UI theme variants.\n"
+        f"    {meta['pluginDescription']}\n"
         "  ]]></description>\n"
         '  <extensions defaultExtensionNs="com.intellij">\n'
         + "\n".join(providers + schemes)
@@ -1909,48 +1885,52 @@ def build_plugin_xml():
 
 
 def write_plugin():
-    os.makedirs(PLUGIN_META_DIR, exist_ok=True)
-    os.makedirs(PLUGIN_THEMES_DIR, exist_ok=True)
+    paths = intellij_paths()
+    os.makedirs(paths["plugin_meta_dir"], exist_ok=True)
+    os.makedirs(paths["plugin_themes_dir"], exist_ok=True)
 
     plugin_xml = build_plugin_xml()
     with open(
-        os.path.join(PLUGIN_META_DIR, "plugin.xml"), "w", encoding="utf-8"
+        os.path.join(paths["plugin_meta_dir"], "plugin.xml"), "w", encoding="utf-8"
     ) as handle:
         handle.write(plugin_xml)
 
-    for source, _, icls_name in THEMES:
+    for spec in intellij_cfg()["schemes"]:
         with open(
-            os.path.join(INTELLIJ_THEMES_DIR, icls_name), encoding="utf-8"
+            os.path.join(paths["themes_dir"], spec["file"]), encoding="utf-8"
         ) as handle:
             scheme = handle.read()
         xml_name = (
-            icls_name[:-5] + ".xml"
-            if icls_name.endswith(".icls")
-            else icls_name + ".xml"
+            spec["file"][:-5] + ".xml"
+            if spec["file"].endswith(".icls")
+            else spec["file"] + ".xml"
         )
         with open(
-            os.path.join(PLUGIN_THEMES_DIR, xml_name), "w", encoding="utf-8"
+            os.path.join(paths["plugin_themes_dir"], xml_name), "w", encoding="utf-8"
         ) as handle:
             handle.write(scheme)
 
-    for spec in UI_THEME_SPECS:
+    for spec in intellij_cfg()["uiThemes"]:
         with open(
-            os.path.join(INTELLIJ_THEMES_DIR, spec["file"]), encoding="utf-8"
+            os.path.join(paths["themes_dir"], spec["file"]), encoding="utf-8"
         ) as handle:
             theme_json = handle.read()
         with open(
-            os.path.join(PLUGIN_THEMES_DIR, spec["file"]), "w", encoding="utf-8"
+            os.path.join(paths["plugin_themes_dir"], spec["file"]), "w", encoding="utf-8"
         ) as handle:
             handle.write(theme_json)
 
 
 def write_plugin_zip():
-    os.makedirs(DIST_DIR, exist_ok=True)
-    with zipfile.ZipFile(PLUGIN_ZIP, "w", zipfile.ZIP_DEFLATED) as archive:
-        for dirpath, _, filenames in os.walk(PLUGIN_DIR):
+    paths = intellij_paths()
+    os.makedirs(os.path.dirname(paths["plugin_zip"]), exist_ok=True)
+    with zipfile.ZipFile(paths["plugin_zip"], "w", zipfile.ZIP_DEFLATED) as archive:
+        for dirpath, _, filenames in os.walk(paths["plugin_dir"]):
             for filename in sorted(filenames):
                 path = os.path.join(dirpath, filename)
-                arcname = os.path.relpath(path, PLUGIN_DIR).replace(os.sep, "/")
+                arcname = os.path.relpath(path, paths["plugin_dir"]).replace(
+                    os.sep, "/"
+                )
                 info = zipfile.ZipInfo(arcname, date_time=(2024, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.external_attr = 0o644 << 16
@@ -1959,36 +1939,34 @@ def write_plugin_zip():
 
 
 def intellij_themes():
-    os.makedirs(INTELLIJ_THEMES_DIR, exist_ok=True)
+    paths = intellij_paths()
+    os.makedirs(paths["themes_dir"], exist_ok=True)
 
-    for source, parent, output in THEMES:
-        vscode = load_vscode(source)
-        scheme = build_scheme(vscode, parent)
-        path = os.path.join(INTELLIJ_THEMES_DIR, output)
+    for spec in intellij_cfg()["schemes"]:
+        vscode = load_vscode(spec["source"])
+        scheme = build_scheme(vscode, spec["parentScheme"])
+        path = os.path.join(paths["themes_dir"], spec["file"])
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(scheme)
         print(f"Wrote {path}")
 
-    for spec in UI_THEME_SPECS:
+    for spec in intellij_cfg()["uiThemes"]:
         vscode = load_vscode(spec["source"])
         theme_json = build_ui_theme(vscode, spec)
-        path = os.path.join(INTELLIJ_THEMES_DIR, spec["file"])
+        path = os.path.join(paths["themes_dir"], spec["file"])
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(theme_json)
         print(f"Wrote {path}")
 
     write_plugin()
-    print(f"Wrote {PLUGIN_DIR}")
+    print(f"Wrote {paths['plugin_dir']}")
     write_plugin_zip()
-    print(f"Wrote {PLUGIN_ZIP}")
+    print(f"Wrote {paths['plugin_zip']}")
 
 
 # ---------------------------------------------------------------------------
 # iTerm2
 # ---------------------------------------------------------------------------
-
-ITERM2_THEMES_DIR = os.path.join(ROOT, "iterm2", "themes")
-
 
 def hex_to_rgb(hex_color):
     """Parse #RRGGBB[AA] to (r, g, b) floats in [0, 1]; alpha is ignored."""
@@ -2014,9 +1992,7 @@ def iterm_entry(hex_color):
     }
 
 
-def iterm2_preset(vscode_path, preset_name):
-    with open(vscode_path) as f:
-        vscode = json.load(f)
+def iterm2_preset(vscode, preset_name):
     c = vscode.get("colors", {})
 
     bg = first(c, "terminal.background", "editor.background")
@@ -2072,27 +2048,22 @@ def iterm2_preset(vscode_path, preset_name):
 
 
 def iterm2_presets():
-    os.makedirs(ITERM2_THEMES_DIR, exist_ok=True)
+    out_dir = flavor_dir("iterm2")
+    os.makedirs(out_dir, exist_ok=True)
 
-    variants = [
-        ("orchids-dark-color-theme.json", "Orchids Dark", "Orchids-Dark"),
-        ("orchids-light-color-theme.json", "Orchids Light", "Orchids-Light"),
-    ]
-    for source, display_name, out_name in variants:
-        preset = iterm2_preset(os.path.join(VSCODE_THEMES, source), display_name)
-        out = os.path.join(ITERM2_THEMES_DIR, f"{out_name}.itermcolors")
+    for variant in CONFIG["variants"]:
+        vscode = load_vscode(variant["source"])
+        preset = iterm2_preset(vscode, variant["name"])
+        out = os.path.join(out_dir, f'{hyphenate(variant["name"])}.itermcolors')
         with open(out, "w") as f:
             json.dump(preset, f, indent=2)
             f.write("\n")
-        print(f"{display_name}: {len(preset)} color slots -> {out}")
+        print(f"{variant['name']}: {len(preset)} color slots -> {out}")
 
 
 # ---------------------------------------------------------------------------
 # Kitty
 # ---------------------------------------------------------------------------
-
-KITTY_THEMES_DIR = os.path.join(ROOT, "kitty", "themes")
-
 
 def token_fg(vscode, *scopes):
     """Return the foreground color of the first tokenColors entry whose
@@ -2108,9 +2079,7 @@ def token_fg(vscode, *scopes):
     return None
 
 
-def kitty_theme(vscode_path, name):
-    with open(vscode_path) as f:
-        vscode = json.load(f)
+def kitty_theme(vscode, name):
     c = vscode.get("colors", {})
 
     bg = first(c, "terminal.background", "editor.background")
@@ -2126,12 +2095,12 @@ def kitty_theme(vscode_path, name):
 
     ansi = [first(c, key) for key in ANSI_VSCODE_KEYS]
     if any(v is None for v in ansi):
-        raise ValueError(f"missing ANSI colors in {vscode_path}")
+        raise ValueError(f"missing ANSI colors in {name}")
 
     palette = "\n".join(f"color{i:02d}  {hex_color(ansi[i])}" for i in range(16))
 
     return f"""# {name} · Kitty
-# Palette sampled from five orchid species.
+# {theme_meta()["description"]}
 
 foreground            {hex_color(fg)}
 background            {hex_color(bg)}
@@ -2149,25 +2118,22 @@ bell_border_color     {hex_color(number)}
 
 
 def kitty_themes():
-    os.makedirs(KITTY_THEMES_DIR, exist_ok=True)
+    out_dir = flavor_dir("kitty")
+    os.makedirs(out_dir, exist_ok=True)
 
-    variants = [
-        ("orchids-dark-color-theme.json", "Orchids Dark", "dark"),
-        ("orchids-light-color-theme.json", "Orchids Light", "light"),
-    ]
-    for source, display_name, variant in variants:
-        conf = kitty_theme(os.path.join(VSCODE_THEMES, source), display_name)
-        out = os.path.join(KITTY_THEMES_DIR, f"orchids-{variant}.conf")
+    slug = theme_meta()["slug"]
+    for variant in CONFIG["variants"]:
+        vscode = load_vscode(variant["source"])
+        conf = kitty_theme(vscode, variant["name"])
+        out = os.path.join(out_dir, f'{slug}-{variant["appearance"]}.conf')
         with open(out, "w") as f:
             f.write(conf)
-        print(f"{display_name}: -> {out}")
+        print(f"{variant['name']}: -> {out}")
 
 
 # ---------------------------------------------------------------------------
 # Windows Terminal
 # ---------------------------------------------------------------------------
-
-WINDOWS_TERMINAL_THEMES_DIR = os.path.join(ROOT, "windows-terminal", "themes")
 
 # Field names accepted by the "schemes" entries in Windows Terminal's
 # settings.json (magenta/brightMagenta are also accepted aliases).
@@ -2191,9 +2157,7 @@ WT_ANSI_NAMES = [
 ]
 
 
-def windows_terminal_theme(vscode_path, name):
-    with open(vscode_path) as f:
-        vscode = json.load(f)
+def windows_terminal_theme(vscode, name):
     c = vscode.get("colors", {})
 
     bg = first(c, "terminal.background", "editor.background")
@@ -2203,7 +2167,7 @@ def windows_terminal_theme(vscode_path, name):
 
     ansi = [first(c, key) for key in ANSI_VSCODE_KEYS]
     if any(v is None for v in ansi):
-        raise ValueError(f"missing ANSI colors in {vscode_path}")
+        raise ValueError(f"missing ANSI colors in {name}")
 
     scheme = {
         "name": name,
@@ -2219,63 +2183,37 @@ def windows_terminal_theme(vscode_path, name):
 
 
 def windows_terminal_themes():
-    os.makedirs(WINDOWS_TERMINAL_THEMES_DIR, exist_ok=True)
+    out_dir = flavor_dir("windows-terminal")
+    os.makedirs(out_dir, exist_ok=True)
 
-    variants = [
-        ("orchids-dark-color-theme.json", "Orchids Dark", "dark"),
-        ("orchids-light-color-theme.json", "Orchids Light", "light"),
-    ]
-    for source, display_name, variant in variants:
-        scheme = windows_terminal_theme(os.path.join(VSCODE_THEMES, source), display_name)
-        out = os.path.join(WINDOWS_TERMINAL_THEMES_DIR, f"orchids-{variant}.json")
+    slug = theme_meta()["slug"]
+    for variant in CONFIG["variants"]:
+        vscode = load_vscode(variant["source"])
+        scheme = windows_terminal_theme(vscode, variant["name"])
+        out = os.path.join(out_dir, f'{slug}-{variant["appearance"]}.json')
         with open(out, "w") as f:
             json.dump(scheme, f, indent=2)
             f.write("\n")
-        print(f"{display_name}: -> {out}")
+        print(f"{variant['name']}: -> {out}")
 
 
 # ---------------------------------------------------------------------------
 # Zed
 # ---------------------------------------------------------------------------
 
-ZED_THEMES_DIR = os.path.join(ROOT, "zed", "themes")
+def zed_cfg():
+    return CONFIG["flavors"]["zed"]
 
 
-SCHEMA = "https://zed.dev/schema/themes/v0.2.0.json"
-AUTHOR = "Matteo Guadrini"
-
-ACCENTS = ["#A9CC7E", "#B79CF5", "#FA8FC5", "#7FD4CB", "#F2C566", "#E8B06A", "#DCA9F2"]
-
-# UI border color per appearance. The VS Code themes use a mossy green
-# (#5E7C2B) for panel.border & friends; for Zed we substitute the muted
-# orchid lavender used for inactive text instead.
-UI_BORDERS = {
-    "dark": "#7e6f96ff",
-    "light": "#8b7a99ff",
-}
-
-# Filled button / selection colors per appearance. The VS Code themes use a
-# green button.background; for Zed we substitute deep orchid purple (dark) and
-# pale orchid lavender (light), which keep `text` readable on top.
-ELEMENT_COLORS = {
-    "dark": {
-        "background": "#53307aff",
-        "active": "#4b3968ff",
-        "selection_background": "#53307a80",
-    },
-    "light": {
-        "background": "#e3d3f4ff",
-        "active": "#e9e1eeff",
-        "selection_background": "#e3d3f4b3",
-    },
-}
-
-# Accent color used for `icon.accent` per appearance (replaces the green
-# progressBar/button accent from the VS Code themes).
-ICON_ACCENTS = {
-    "dark": "#b79cf5ff",
-    "light": "#5e4b70ff",
-}
+# The zed config section may override, per appearance:
+#   uiBorders        - border color used for all `border*` keys and focused
+#                      pane/panel borders (the VS Code border color is often
+#                      too saturated for Zed chrome).
+#   elementColors    - filled button / selection colors (background, active,
+#                      selection_background) so `text` stays readable.
+#   iconAccents      - accent color used for `icon.accent`.
+#   accents          - cursor colors used to derive collab `players`.
+#   schema           - $schema URL for the generated theme-family file.
 
 
 # ---------------------------------------------------------------------------
@@ -2543,7 +2481,7 @@ def first_n(colors, *keys):
 def convert_colors(vscode, appearance):
     c = vscode.get("colors", {})
     token_colors = vscode.get("tokenColors", [])
-    ui_border = UI_BORDERS[appearance]
+    ui_border = zed_cfg()["uiBorders"][appearance]
 
     global_fg = first_n(c, "foreground")
     if not global_fg:
@@ -2680,7 +2618,7 @@ def convert_colors(vscode, appearance):
     )
 
     # --- elements / text ---
-    element = ELEMENT_COLORS[appearance]
+    element = zed_cfg()["elementColors"][appearance]
     put("element.background", element["background"])
     put("element.active", element["active"])
     put("element.selection_background", element["selection_background"])
@@ -2732,7 +2670,7 @@ def convert_colors(vscode, appearance):
         first_n(c, "textLink.activeForeground", "textLink.foreground"),
     )
     put("icon", first_n(c, "foreground", "editor.foreground"))
-    put("icon.accent", ICON_ACCENTS[appearance])
+    put("icon.accent", zed_cfg()["iconAccents"][appearance])
     put("icon.muted", first_n(c, "descriptionForeground", "tab.inactiveForeground"))
     put("icon.disabled", first_n(c, "input.disabledForeground"))
     put("icon.placeholder", first_n(c, "input.placeholderForeground"))
@@ -2838,16 +2776,13 @@ def convert_colors(vscode, appearance):
 # ---------------------------------------------------------------------------
 
 
-def zed_theme(vscode_path, name, appearance):
-    with open(vscode_path) as f:
-        vscode = json.load(f)
-
+def zed_theme(vscode, name, appearance):
     style = convert_colors(vscode, appearance)
     style["syntax"] = convert_syntax(vscode.get("tokenColors", []))
 
     # players derived from accent colors
     players = []
-    for accent in ACCENTS:
+    for accent in zed_cfg()["accents"]:
         players.append(
             {
                 "cursor": normalize_color(accent),
@@ -2865,27 +2800,22 @@ def zed_theme(vscode_path, name, appearance):
 
 
 def zed_themes():
-    os.makedirs(ZED_THEMES_DIR, exist_ok=True)
+    cfg = zed_cfg()
+    out_dir = os.path.join(ROOT, cfg["dir"])
+    os.makedirs(out_dir, exist_ok=True)
 
+    meta = theme_meta()
     family = {
-        "$schema": SCHEMA,
-        "name": "Orchids",
-        "author": AUTHOR,
+        "$schema": cfg["schema"],
+        "name": meta["name"],
+        "author": meta["author"],
         "themes": [
-            zed_theme(
-                os.path.join(VSCODE_THEMES, "orchids-dark-color-theme.json"),
-                "Orchids Dark",
-                "dark",
-            ),
-            zed_theme(
-                os.path.join(VSCODE_THEMES, "orchids-light-color-theme.json"),
-                "Orchids Light",
-                "light",
-            ),
+            zed_theme(load_vscode(v["source"]), v["name"], v["appearance"])
+            for v in CONFIG["variants"]
         ],
     }
 
-    out = os.path.join(ZED_THEMES_DIR, "orchids.json")
+    out = os.path.join(out_dir, cfg.get("fileName", f'{meta["slug"]}.json'))
     with open(out, "w") as f:
         json.dump(family, f, indent=2)
         f.write("\n")
@@ -2911,7 +2841,13 @@ CONVERTERS = [
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Regenerate Orchids theme files from the VS Code themes."
+        description="Regenerate theme files from the VS Code themes."
+    )
+    parser.add_argument(
+        "--config",
+        default=DEFAULT_CONFIG,
+        help="path to the converter config JSON "
+        f"(default: {DEFAULT_CONFIG})",
     )
     parser.add_argument(
         "flavors",
@@ -2920,6 +2856,7 @@ def main():
         help="flavors to regenerate (default: all)",
     )
     args = parser.parse_args()
+    load_config(args.config)
 
     selected = set(args.flavors) if args.flavors else None
     for name, convert in CONVERTERS:
