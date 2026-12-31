@@ -1,8 +1,9 @@
 # Orchids
 
 A light & dark code color theme for **VS Code**, **Zed**, **IntelliJ-based
-IDEs**, **iTerm2**, **Alacritty**, **Ghostty**, **Kitty**, and **Windows
-Terminal** — every hue sampled from five living orchid species.
+IDEs**, **iTerm2**, **Alacritty**, **Ghostty**, **Kitty**, **Obsidian**,
+and **Windows Terminal** — every hue sampled from five living orchid
+species.
 
 ![Orchids](https://img.shields.io/badge/Orchids-light%20%26%20dark-pink?style=for-the-badge)
 
@@ -48,6 +49,9 @@ Two variants in each editor:
 │   └── themes/           # orchids-{dark,light}.conf (generated)
 ├── kitty/                # Kitty themes
 │   └── themes/           # orchids-{dark,light}.conf (generated)
+├── obsidian/             # Obsidian theme
+│   ├── theme.css         # .theme-dark/.theme-light variables (generated)
+│   └── manifest.json     # Community-directory manifest (generated)
 ├── windows-terminal/     # Windows Terminal color schemes
 │   └── themes/           # orchids-{dark,light}.json (generated)
 └── tools/                # VS Code → all flavors theme converter
@@ -175,12 +179,25 @@ Full details: [`kitty/README.md`](kitty/README.md).
 
 Full details: [`windows-terminal/README.md`](windows-terminal/README.md).
 
+### Obsidian — `obsidian/`
+
+1. Copy `obsidian/manifest.json`, `obsidian/versions.json`, and
+   `obsidian/theme.css` into `<vault>/.obsidian/themes/Orchids/` (the
+   folder name must match the `name` in `manifest.json`).
+2. Open **Settings → Appearance → Themes** and pick **Orchids**.
+
+`theme.css` defines both `.theme-dark` and `.theme-light` variable blocks,
+so Obsidian switches schemes automatically with the **Base color scheme**
+setting. The file also works as a CSS snippet under
+`.obsidian/snippets/`. Full details:
+[`obsidian/README.md`](obsidian/README.md).
+
 ## Packaging
 
 Each flavor produces (or publishes) a distributable artifact differently.
 All generated flavors (Zed, IntelliJ, iTerm2, Alacritty, Ghostty, Kitty,
-Windows Terminal) are rebuilt from the VS Code themes by the shared
-converter:
+Obsidian, Windows Terminal) are rebuilt from the VS Code themes by the
+shared converter:
 
 ```sh
 python3 tools/convert_vscode_theme.py          # every flavor
@@ -266,6 +283,20 @@ Code themes. Like Ghostty, the `.conf` files are the artifacts — there is
 no build step. Distribution means sharing the files directly, contributing
 them to community Kitty theme collections, or submitting them to
 [kovidgoyal/kitty-themes](https://github.com/kovidgoyal/kitty-themes).
+
+### Obsidian — community theme files
+
+```sh
+python3 tools/convert_vscode_theme.py obsidian
+```
+
+This regenerates `obsidian/theme.css`, `obsidian/manifest.json`, and
+`obsidian/versions.json` from the VS Code themes. The three files are the
+distributable artifacts — there is no build step. Users copy them into
+`<vault>/.obsidian/themes/Orchids/`; distribution to everyone else means
+submitting the repository to the
+[Obsidian community directory](https://community.obsidian.md/themes) —
+see [`obsidian/README.md`](obsidian/README.md).
 
 ### Windows Terminal — scheme JSON files
 

@@ -112,6 +112,11 @@
     "windows-terminal": {
       "dir": "windows-terminal/themes"
     },
+    "obsidian": {
+      "dir": "obsidian",
+      "fileName": "theme.css",
+      "minAppVersion": "1.4.0"
+    },
     "zed": {
       "dir": "zed/themes",
       "schema": "https://zed.dev/schema/themes/v0.2.0.json",

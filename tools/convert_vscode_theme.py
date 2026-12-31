@@ -4,7 +4,7 @@
 Reads the theme sources listed in tools/convert_vscode_theme.json
 (default: vscode/themes/) and writes the generated theme files under
 each flavor directory (alacritty/, ghostty/, intellij/, iterm2/,
-kitty/, windows-terminal/, zed/).
+kitty/, obsidian/, windows-terminal/, zed/).
 
 The VS Code themes are the source of truth — edit them first, then
 re-run this script.
@@ -2828,12 +2828,312 @@ def zed_themes():
     print(f"Wrote {out}")
 
 
+# ---------------------------------------------------------------------------
+# Obsidian
+# ---------------------------------------------------------------------------
+
+def hsl_components(value):
+    """Return (hue, saturation, lightness) for a hex color: hue in degrees,
+    saturation/lightness as percentages."""
+    r, g, b, _ = rgb(value)
+    r, g, b = (v / 255 for v in (r, g, b))
+    hi, lo = max(r, g, b), min(r, g, b)
+    light = (hi + lo) / 2
+    if hi == lo:
+        return 0.0, 0.0, round(light * 100, 1)
+    delta = hi - lo
+    sat = delta / (2 - hi - lo) if light > 0.5 else delta / (hi + lo)
+    if hi == r:
+        hue = (g - b) / delta + (6 if g < b else 0)
+    elif hi == g:
+        hue = (b - r) / delta + 2
+    else:
+        hue = (r - g) / delta + 4
+    return round(hue * 60, 1), round(sat * 100, 1), round(light * 100, 1)
+
+
+def rgb_triplet(value):
+    """Return 'r, g, b' for Obsidian's *-rgb CSS variables."""
+    r, g, b, _ = rgb(value)
+    return f"{r}, {g}, {b}"
+
+
+def rgba_color(value, alpha):
+    """Return 'rgba(r, g, b, a)' for translucent Obsidian variables."""
+    r, g, b, _ = rgb(value)
+    return f"rgba({r}, {g}, {b}, {alpha})"
+
+
+def obsidian_vars(vscode):
+    """Map a VS Code theme onto Obsidian's CSS variables.
+
+    Returns an ordered list of (variable, css-value) pairs; variables with
+    no source color are skipped.
+    """
+    c = vscode.get("colors", {})
+
+    def col(*keys):
+        return first(c, *keys)
+
+    accent = col(
+        "button.background",
+        "list.highlightForeground",
+        "textLink.foreground",
+        "editor.foreground",
+    )
+    accent_hover = col("button.hoverBackground", "tab.activeBorder") or accent
+    border = col("editorGroup.border", "sideBar.border", "panel.border")
+    quote_fg = token_fg(vscode, "markup.quote") or col("descriptionForeground")
+    hr_color = token_fg(vscode, "meta.separator") or col(
+        "editorIndentGuide.background"
+    )
+
+    pairs = [
+        # Core surfaces and text
+        ("--background-primary", col("editor.background")),
+        ("--background-primary-alt", col("dropdown.background", "input.background")),
+        ("--background-secondary", col("sideBar.background")),
+        ("--background-secondary-alt", col("input.background", "dropdown.background")),
+        ("--background-modifier-hover", col("list.hoverBackground")),
+        (
+            "--background-modifier-active-hover",
+            col("list.inactiveSelectionBackground", "list.hoverBackground"),
+        ),
+        ("--background-modifier-border", border),
+        (
+            "--background-modifier-border-focus",
+            col("inputOption.activeBorder", "tab.activeBorder"),
+        ),
+        ("--background-modifier-form-field", col("input.background")),
+        (
+            "--background-modifier-form-field-highlighted",
+            col("settings.focusedRowBackground", "list.hoverBackground"),
+        ),
+        ("--background-modifier-error", col("errorForeground")),
+        ("--background-modifier-success", col("infoForeground")),
+        ("--background-modifier-message", col("notifications.background")),
+        ("--text-normal", col("editor.foreground")),
+        ("--text-muted", col("descriptionForeground", "editor.foreground")),
+        ("--text-faint", col("editorLineNumber.foreground", "descriptionForeground")),
+        ("--text-accent", col("list.highlightForeground", "button.background")),
+        ("--text-accent-hover", col("button.hoverBackground")),
+        ("--text-on-accent", col("button.foreground")),
+        ("--text-on-accent-inverted", col("editor.background")),
+        (
+            "--text-selection",
+            col("editor.selectionBackground", "terminal.selectionBackground"),
+        ),
+        (
+            "--text-highlight-bg",
+            col("peekViewEditor.matchHighlightBackground", "editor.selectionBackground"),
+        ),
+        ("--text-success", col("infoForeground")),
+        ("--text-warning", col("warningForeground")),
+        ("--text-error", col("errorForeground")),
+        # Accent and interactive elements
+        ("--accent", accent),
+        ("--interactive-accent", accent),
+        ("--interactive-accent-hover", accent_hover),
+        ("--interactive-normal", col("list.hoverBackground")),
+        (
+            "--interactive-hover",
+            col("list.inactiveSelectionBackground", "list.hoverBackground"),
+        ),
+        # Overlays
+        (
+            "--modal-background",
+            col("quickInput.background", "notifications.background"),
+        ),
+        ("--modal-border-color", col("notifications.border", border)),
+        ("--tooltip-background", col("notifications.background")),
+        ("--tooltip-color", col("notifications.foreground")),
+        # Navigation pane
+        ("--nav-item-color", col("sideBar.foreground")),
+        ("--nav-item-color-hover", col("editor.foreground")),
+        ("--nav-item-color-active", col("editor.foreground")),
+        ("--nav-item-color-selected", col("editor.foreground")),
+        ("--nav-item-color-highlighted", col("list.highlightForeground")),
+        ("--nav-item-background-hover", col("list.hoverBackground")),
+        ("--nav-item-background-active", col("list.activeSelectionBackground")),
+        ("--nav-item-background-selected", col("list.inactiveSelectionBackground")),
+        (
+            "--nav-heading-color",
+            col("sideBarSectionHeader.foreground", "descriptionForeground"),
+        ),
+        ("--nav-collapse-icon-color", col("editorLineNumber.foreground")),
+        # Tabs and window frame
+        ("--tab-text-color", col("tab.inactiveForeground")),
+        ("--tab-text-color-active", col("tab.inactiveForeground")),
+        ("--tab-text-color-focused", col("tab.activeForeground")),
+        ("--tab-text-color-focused-active", col("tab.activeForeground")),
+        ("--tab-background-active", col("tab.activeBackground")),
+        ("--tab-container-background", col("tab.inactiveBackground")),
+        ("--tab-divider-color", col("editorIndentGuide.background")),
+        ("--tab-outline-color", col("tab.activeBorder")),
+        (
+            "--titlebar-background",
+            col("titleBar.activeBackground", "titleBar.inactiveBackground"),
+        ),
+        ("--titlebar-background-focused", col("titleBar.activeBackground")),
+        ("--titlebar-text-color", col("titleBar.activeForeground")),
+        ("--titlebar-text-color-focused", col("titleBar.activeForeground")),
+        ("--titlebar-border-color", col("titleBar.border")),
+        ("--status-bar-background", col("statusBar.background")),
+        ("--status-bar-text-color", col("statusBar.foreground")),
+        ("--status-bar-border-color", col("statusBar.border")),
+        ("--sidebar-background", col("sideBar.background")),
+        ("--sidebar-border-color", col("sideBar.border")),
+        ("--ribbon-background", col("activityBar.background")),
+        ("--icon-color", col("activityBar.foreground")),
+        ("--icon-color-hover", col("list.highlightForeground")),
+        ("--icon-color-active", col("list.highlightForeground")),
+        ("--scrollbar-bg", col("editor.background")),
+        ("--scrollbar-thumb-bg", col("scrollbarSlider.background")),
+        (
+            "--scrollbar-active-thumb-bg",
+            col("scrollbarSlider.activeBackground", "scrollbarSlider.hoverBackground"),
+        ),
+        # Markdown prose
+        ("--blockquote-color", quote_fg),
+        ("--blockquote-background-color", col("textBlockQuote.background")),
+        ("--blockquote-border-color", col("textBlockQuote.border")),
+        ("--hr-color", hr_color),
+        ("--bold-color", col("editor.foreground")),
+        ("--list-marker-color", col("editorLineNumber.foreground")),
+        ("--indentation-guide-color", col("editorIndentGuide.background")),
+        ("--indentation-guide-color-active", col("editorIndentGuide.activeBackground")),
+        # Checkboxes, tags, links, graph
+        ("--checkbox-color", accent),
+        ("--checkbox-color-hover", accent_hover),
+        ("--checkbox-border-color", border),
+        ("--link-color", col("textLink.foreground")),
+        ("--link-color-hover", col("textLink.activeForeground")),
+        ("--link-color-active", col("textLink.activeForeground")),
+        ("--link-external-color", col("textLink.foreground")),
+        ("--link-external-color-hover", col("textLink.activeForeground")),
+        ("--link-external-color-active", col("textLink.activeForeground")),
+        ("--link-unresolved-color", col("editorLineNumber.foreground")),
+        ("--tag-color", accent),
+        ("--tag-color-hover", accent_hover),
+        ("--tag-color-active", accent_hover),
+        ("--graph-line", col("editorIndentGuide.background")),
+        ("--graph-node", accent),
+        ("--graph-node-unresolved", col("editorLineNumber.foreground")),
+        ("--graph-node-focused", col("textLink.foreground") or accent_hover),
+        ("--graph-text", col("descriptionForeground")),
+        # Code blocks and syntax highlighting
+        ("--code-normal", col("editor.foreground")),
+        ("--code-comment", token_fg(vscode, "comment")),
+        ("--code-keyword", token_fg(vscode, "keyword")),
+        (
+            "--code-function",
+            token_fg(vscode, "entity.name.function", "support.function"),
+        ),
+        ("--code-operator", token_fg(vscode, "keyword.operator")),
+        ("--code-punctuation", token_fg(vscode, "punctuation")),
+        ("--code-property", token_fg(vscode, "support.type.property-name")),
+        ("--code-string", token_fg(vscode, "string")),
+        ("--code-tag", token_fg(vscode, "entity.name.tag", "meta.tag")),
+        ("--code-value", token_fg(vscode, "constant.numeric", "constant.language")),
+        ("--code-important", token_fg(vscode, "invalid")),
+        ("--code-background", col("textBlockQuote.background", "dropdown.background")),
+    ]
+
+    variables = [(name, hex_color(value)) for name, value in pairs if value]
+
+    if accent:
+        hue, sat, light = hsl_components(accent)
+        variables += [
+            ("--accent-h", f"{hue}"),
+            ("--accent-s", f"{sat}%"),
+            ("--accent-l", f"{light}%"),
+        ]
+    error = col("errorForeground")
+    if error:
+        variables.append(("--background-modifier-error-rgb", rgb_triplet(error)))
+    success = col("infoForeground")
+    if success:
+        variables.append(("--background-modifier-success-rgb", rgb_triplet(success)))
+    if accent:
+        variables.append(("--interactive-accent-rgb", rgb_triplet(accent)))
+
+    if accent:
+        variables += [
+            ("--tag-background", rgba_color(accent, 0.15)),
+            ("--tag-background-hover", rgba_color(accent, 0.25)),
+            ("--tag-background-active", rgba_color(accent, 0.25)),
+            ("--tag-border-color", rgba_color(accent, 0.4)),
+            ("--tag-border-color-hover", rgba_color(accent, 0.6)),
+            ("--tag-border-color-active", rgba_color(accent, 0.6)),
+        ]
+
+    return variables
+
+
+def obsidian_theme_css(vscode, appearance):
+    body = "\n".join(
+        f"  {name}: {value};" for name, value in obsidian_vars(vscode)
+    )
+    return f".theme-{appearance} {{\n{body}\n}}"
+
+
+def obsidian_themes():
+    cfg = CONFIG["flavors"]["obsidian"]
+    out_dir = flavor_dir("obsidian")
+    os.makedirs(out_dir, exist_ok=True)
+
+    meta = theme_meta()
+    blocks = "\n\n".join(
+        obsidian_theme_css(load_vscode(v["source"]), v["appearance"])
+        for v in CONFIG["variants"]
+    )
+
+    css = f"""/*
+ * {meta["name"]} — Obsidian theme
+ * {meta["description"]}
+ *
+ * Generated by tools/convert_vscode_theme.py from the VS Code themes.
+ * Both color schemes live in this file: Obsidian picks the .theme-dark or
+ * .theme-light block based on the base color scheme in Appearance settings.
+ */
+
+{blocks}
+"""
+
+    theme_out = os.path.join(out_dir, cfg.get("fileName", "theme.css"))
+    with open(theme_out, "w") as f:
+        f.write(css)
+    print(f"theme.css: {len(blocks.splitlines())} lines -> {theme_out}")
+
+    manifest = {
+        "name": meta["name"],
+        "author": meta["author"],
+        "authorUrl": meta.get("vendorUrl"),
+        "version": meta["version"],
+        "minAppVersion": cfg["minAppVersion"],
+    }
+    manifest = {k: v for k, v in manifest.items() if v}
+    manifest_out = os.path.join(out_dir, "manifest.json")
+    with open(manifest_out, "w") as f:
+        json.dump(manifest, f, indent=2)
+        f.write("\n")
+    print(f"manifest.json -> {manifest_out}")
+
+    versions = {meta["version"]: cfg["minAppVersion"]}
+    versions_out = os.path.join(out_dir, "versions.json")
+    with open(versions_out, "w") as f:
+        json.dump(versions, f, indent=2)
+        f.write("\n")
+    print(f"versions.json -> {versions_out}")
+
+
 CONVERTERS = [
     ("alacritty", alacritty_themes),
     ("ghostty", ghostty_themes),
     ("intellij", intellij_themes),
     ("iterm2", iterm2_presets),
     ("kitty", kitty_themes),
+    ("obsidian", obsidian_themes),
     ("windows-terminal", windows_terminal_themes),
     ("zed", zed_themes),
 ]

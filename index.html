@@ -10,7 +10,7 @@
   <meta name="format-detection" content="telephone=no">
   <title>Orchids — a code theme drawn from five orchid species</title>
   <meta name="description"
-    content="Orchids: light & dark code themes for VS Code, Zed, IntelliJ, iTerm2, Alacritty, Ghostty, Kitty and Windows Terminal.">
+    content="Orchids: light & dark code themes for VS Code, Zed, IntelliJ, iTerm2, Alacritty, Ghostty, Kitty, Obsidian and Windows Terminal.">
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23FA8FC5'%3E%3Cellipse cx='16' cy='7' rx='4' ry='6.5'/%3E%3Cellipse cx='16' cy='7' rx='4' ry='6.5' transform='rotate(72 16 16)'/%3E%3Cellipse cx='16' cy='7' rx='4' ry='6.5' transform='rotate(144 16 16)'/%3E%3Cellipse cx='16' cy='7' rx='4' ry='6.5' transform='rotate(216 16 16)'/%3E%3Cellipse cx='16' cy='7' rx='4' ry='6.5' transform='rotate(288 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23F2C566'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon"
@@ -1523,8 +1523,8 @@
           <h1 class="title">Orchids<span class="dot">.</span></h1>
           <p class="species-line"><b class="s1">Phalaenopsis</b> · <b class="s2">Vanda</b> · <b class="s3">Cattleya</b>
             · <b class="s4">Paphiopedilum</b> · <b class="s5">Oncidium</b></p>
-          <p class="dekk">A light &amp; dark color theme for VS Code, Zed, IntelliJ, iTerm2, Alacritty, Ghostty, Kitty
-            and Windows Terminal — every hue sampled from five living orchid species.</p>
+          <p class="dekk">A light &amp; dark color theme for VS Code, Zed, IntelliJ, iTerm2, Alacritty, Ghostty, Kitty,
+            Obsidian and Windows Terminal — every hue sampled from five living orchid species.</p>
           <p class="self-note">← you are looking at Orchids right now. <b>This page renders itself in both variants.</b>
           </p>
           <p class="meta-row">light + dark<span>/</span>14 syntax roles<span>/</span>16 ansi<span>/</span>8
@@ -1720,7 +1720,7 @@
       <div class="wrap sec-in">
         <p class="sec-kicker"><b>04</b> · download</p>
         <h2 class="sec-title">Take the orchids home.</h2>
-        <p class="lede">Eight targets, sixteen files — generated right here in your browser. Nothing leaves the page,
+        <p class="lede">Nine targets, eighteen files — generated right here in your browser. Nothing leaves the page,
           nothing is fetched; what you save is exactly what this site is wearing.</p>
         <div class="dl-list" id="dlList"></div>
         <p class="dl-note">This page is fully static — drop it on GitHub Pages as <span class="mono">index.html</span>
@@ -2365,6 +2365,76 @@ fn main() {
       const T = TOKENS[v], A = T.ansi;
       return `# ${T.name} · Kitty\nforeground            ${T.fg}\nbackground            ${T.bg}\nselection_foreground  ${T.fg}\nselection_background  ${T.selection}\ncursor                ${T.cursor}\ncursor_text_color     ${T.bg}\nurl_color             ${T.type}\nactive_border_color   ${T.kw}\ninactive_border_color ${T.lno}\nbell_border_color     ${T.num}\n\n${A.map((c, i) => `color${String(i).padStart(2)}  ${c}`).join('\n')}\n`;
     }
+    function genObsidian(v) {
+      const T = TOKENS[v];
+      const n = h => parseInt(h.slice(1), 16);
+      const rgb = h => { const x = n(h); return `${x >> 16 & 255}, ${x >> 8 & 255}, ${x & 255}`; };
+      const rgba = (h, a) => { const x = n(h); return `rgba(${x >> 16 & 255}, ${x >> 8 & 255}, ${x & 255}, ${a})`; };
+      const hslOf = h => {
+        const x = n(h), r = (x >> 16 & 255) / 255, g = (x >> 8 & 255) / 255, b = (x & 255) / 255;
+        const hi = Math.max(r, g, b), lo = Math.min(r, g, b), l = (hi + lo) / 2;
+        if (hi === lo) return [0, 0, l * 100];
+        const d = hi - lo;
+        const s = (l > 0.5 ? d / (2 - hi - lo) : d / (hi + lo)) * 100;
+        const hue = (hi === r ? (g - b) / d + (g < b ? 6 : 0) : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+        return [hue, s, l * 100];
+      };
+      const [ah, as, al] = hslOf(T.str);
+      const accent = T.str, accentHover = T.added;
+      const vars = [
+        ['--background-primary', T.bg], ['--background-primary-alt', T.panel2],
+        ['--background-secondary', T.panel], ['--background-secondary-alt', T.panel2],
+        ['--background-modifier-hover', T.lineHl], ['--background-modifier-active-hover', T.lineHl],
+        ['--background-modifier-border', T.lineStrong], ['--background-modifier-border-focus', accent],
+        ['--background-modifier-form-field', T.panel2], ['--background-modifier-form-field-highlighted', T.lineHl],
+        ['--background-modifier-error', T.error], ['--background-modifier-error-rgb', rgb(T.error)],
+        ['--background-modifier-success', T.esc], ['--background-modifier-success-rgb', rgb(T.esc)],
+        ['--background-modifier-message', T.panel2],
+        ['--text-normal', T.fg], ['--text-muted', T.fgSoft], ['--text-faint', T.lno],
+        ['--text-accent', accent], ['--text-accent-hover', accentHover],
+        ['--text-on-accent', T.bg], ['--text-on-accent-inverted', T.bg],
+        ['--text-selection', T.selection], ['--text-highlight-bg', T.num + '40'],
+        ['--text-success', T.esc], ['--text-warning', T.warning], ['--text-error', T.error],
+        ['--accent', accent], ['--accent-h', ah.toFixed(1)], ['--accent-s', as.toFixed(1) + '%'], ['--accent-l', al.toFixed(1) + '%'],
+        ['--interactive-accent', accent], ['--interactive-accent-hover', accentHover], ['--interactive-accent-rgb', rgb(accent)],
+        ['--interactive-normal', T.lineHl], ['--interactive-hover', T.lineHl],
+        ['--modal-background', T.panel2], ['--modal-border-color', T.lineStrong],
+        ['--tooltip-background', T.panel2], ['--tooltip-color', T.fg],
+        ['--nav-item-color', T.fg], ['--nav-item-color-hover', T.fg], ['--nav-item-color-active', T.fg],
+        ['--nav-item-color-selected', T.fg], ['--nav-item-color-highlighted', accent],
+        ['--nav-item-background-hover', T.lineHl], ['--nav-item-background-active', T.selection],
+        ['--nav-item-background-selected', T.lineHl],
+        ['--nav-heading-color', T.fgSoft], ['--nav-collapse-icon-color', T.lno],
+        ['--tab-text-color', T.comment], ['--tab-text-color-active', T.comment],
+        ['--tab-text-color-focused', T.fg], ['--tab-text-color-focused-active', T.fg],
+        ['--tab-background-active', T.bg], ['--tab-container-background', T.panel],
+        ['--tab-divider-color', T.line], ['--tab-outline-color', accent],
+        ['--titlebar-background', T.panel], ['--titlebar-background-focused', T.panel],
+        ['--titlebar-text-color', T.fg], ['--titlebar-text-color-focused', T.fg], ['--titlebar-border-color', T.lineStrong],
+        ['--status-bar-background', T.panel], ['--status-bar-text-color', T.fg], ['--status-bar-border-color', T.lineStrong],
+        ['--sidebar-background', T.panel], ['--sidebar-border-color', T.lineStrong],
+        ['--ribbon-background', T.panel], ['--icon-color', T.fg], ['--icon-color-hover', accent], ['--icon-color-active', accent],
+        ['--scrollbar-bg', T.bg], ['--scrollbar-thumb-bg', T.line], ['--scrollbar-active-thumb-bg', T.lno],
+        ['--blockquote-color', T.fgSoft], ['--blockquote-background-color', T.panel2], ['--blockquote-border-color', T.lineStrong],
+        ['--hr-color', T.lineStrong], ['--bold-color', T.fg], ['--list-marker-color', T.lno],
+        ['--indentation-guide-color', T.line], ['--indentation-guide-color-active', T.lineStrong],
+        ['--checkbox-color', accent], ['--checkbox-color-hover', accentHover], ['--checkbox-border-color', T.lineStrong],
+        ['--link-color', T.esc], ['--link-color-hover', T.fn], ['--link-color-active', T.fn],
+        ['--link-external-color', T.esc], ['--link-external-color-hover', T.fn], ['--link-external-color-active', T.fn],
+        ['--link-unresolved-color', T.lno],
+        ['--tag-color', accent], ['--tag-color-hover', accentHover], ['--tag-color-active', accentHover],
+        ['--tag-background', rgba(accent, 0.15)], ['--tag-background-hover', rgba(accent, 0.25)], ['--tag-background-active', rgba(accent, 0.25)],
+        ['--tag-border-color', rgba(accent, 0.4)], ['--tag-border-color-hover', rgba(accent, 0.6)], ['--tag-border-color-active', rgba(accent, 0.6)],
+        ['--graph-line', T.line], ['--graph-node', accent], ['--graph-node-unresolved', T.lno],
+        ['--graph-node-focused', T.esc], ['--graph-text', T.fgSoft],
+        ['--code-normal', T.fg], ['--code-comment', T.comment], ['--code-keyword', T.kw],
+        ['--code-function', T.fn], ['--code-operator', T.op], ['--code-punctuation', T.punc],
+        ['--code-property', T.deco], ['--code-string', T.str], ['--code-tag', T.fn],
+        ['--code-value', T.num], ['--code-important', T.error], ['--code-background', T.panel2]
+      ];
+      return `/*\n * ${T.name} — Obsidian theme\n * Palette sampled from five orchid species.\n */\n\n.theme-${v} {\n` +
+        vars.map(([k, val]) => `  ${k}: ${val};`).join('\n') + '\n}\n';
+    }
     function genWT(v) {
       const T = TOKENS[v], A = T.ansi;
       const NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'purple', 'cyan', 'white', 'brightBlack', 'brightRed', 'brightGreen', 'brightYellow', 'brightBlue', 'brightPurple', 'brightCyan', 'brightWhite'];
@@ -2382,6 +2452,7 @@ fn main() {
       { name: 'Alacritty', hint: 'Point <code>import</code> in <code>alacritty.toml</code> at this file, or paste its sections in.', file: v => `orchids-${v}.toml`, mime: 'text/plain', gen: genAlacritty },
       { name: 'Ghostty', hint: 'Append to <code>~/.config/ghostty/config</code>.', file: v => `orchids-${v}-ghostty.conf`, mime: 'text/plain', gen: genGhostty },
       { name: 'Kitty', hint: 'Save to <code>~/.config/kitty/themes/</code>, then <code>kitten themes --reload-in=all Orchids</code>.', file: v => `orchids-${v}.conf`, mime: 'text/plain', gen: genKitty },
+      { name: 'Obsidian', hint: 'Save as <code>theme.css</code> in <code>&lt;vault&gt;/.obsidian/themes/Orchids/</code> alongside <code>manifest.json</code> + <code>versions.json</code> from the repo — or drop it in <code>.obsidian/snippets/</code>. See <code>obsidian/README.md</code>.', file: v => `orchids-${v}-obsidian.css`, mime: 'text/css', gen: genObsidian },
       { name: 'Windows Terminal', hint: 'Settings → Open JSON file → paste the scheme under <code>"schemas"</code>.', file: v => `orchids-${v}-terminal.json`, mime: 'application/json', gen: genWT }
     ];
     (function () {
